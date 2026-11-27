@@ -1,0 +1,451 @@
+pip install django
+pip install djangorestframework
+pip install django-cors-headers
+pip install python-decouple
+pip install pillow
+pip install psycopg2-binary
+pip install whitenoise
+pip install gunicorn
+pip install djangorestframework-simplejwt
+pip install python-dotenv
+pip install openai
+pip install razorpay
+pip install stripe
+pip install django-anymail
+pip install cloudinary
+pip install channels
+pip install channels-redis
+pip install django-ckeditor
+pip install reportlab
+pip install celery
+pip install django-celery-beat
+pip install django-imagekit
+pip install django-imagekit
+pip install drf-spectacular
+pip install django-filter   
+
+
+==========================================================
+AI FREELANCE MARKETPLACE (DJANGO)
+Required Packages & Their Purpose
+==========================================================
+
+1. django
+----------------------------------------------------------
+Install:
+pip install django
+
+Purpose:
+- Main Python web framework.
+- Handles Models, Views, Templates, URLs, Forms, Admin Panel, Authentication, etc.
+- This is the foundation of the entire project.
+
+==========================================================
+
+2. djangorestframework
+----------------------------------------------------------
+Install:
+pip install djangorestframework
+
+Purpose:
+- Used to create REST APIs.
+- Allows frontend (React/Next.js) or mobile apps to communicate with Django backend.
+- Provides API authentication, serializers, permissions, pagination, etc.
+
+==========================================================
+
+3. django-cors-headers
+----------------------------------------------------------
+Install:
+pip install django-cors-headers
+
+Purpose:
+- Allows frontend running on another port/domain to access Django APIs.
+- Required when using React, Next.js or any separate frontend.
+
+==========================================================
+
+4. python-decouple
+----------------------------------------------------------
+Install:
+pip install python-decouple
+
+Purpose:
+- Stores secret keys securely in a .env file.
+- Protects API keys and database passwords.
+- Prevents sensitive information from being uploaded to GitHub.
+
+==========================================================
+
+5. Pillow
+----------------------------------------------------------
+Install:
+pip install pillow
+
+Purpose:
+- Image processing library.
+- Upload profile pictures.
+- Upload portfolio images.
+- Resize and validate uploaded images.
+
+==========================================================
+
+6. psycopg2-binary
+----------------------------------------------------------
+Install:
+pip install psycopg2-binary
+
+Purpose:
+- PostgreSQL database connector.
+- Allows Django to connect with PostgreSQL.
+
+==========================================================
+
+7. WhiteNoise
+----------------------------------------------------------
+Install:
+pip install whitenoise
+
+Purpose:
+- Serves CSS, JavaScript and Images in production.
+- Required during deployment.
+
+==========================================================
+
+8. Gunicorn
+----------------------------------------------------------
+Install:
+pip install gunicorn
+
+Purpose:
+- Production web server.
+- Runs Django application on Linux servers.
+
+==========================================================
+
+9. djangorestframework-simplejwt
+----------------------------------------------------------
+Install:
+pip install djangorestframework-simplejwt
+
+Purpose:
+- JWT Authentication.
+- Secure Login APIs.
+- Access Token.
+- Refresh Token.
+
+==========================================================
+
+10. Cloudinary
+----------------------------------------------------------
+Install:
+pip install cloudinary
+
+Purpose:
+- Cloud Image Storage.
+- Stores profile images.
+- Stores portfolio images.
+- Stores project attachments.
+
+==========================================================
+
+11. django-ckeditor
+----------------------------------------------------------
+Install:
+pip install django-ckeditor
+
+Purpose:
+- Rich Text Editor.
+- Used while creating projects.
+- Used for proposal descriptions.
+- Supports formatting, images and links.
+
+==========================================================
+
+12. django-anymail
+----------------------------------------------------------
+Install:
+pip install django-anymail
+
+Purpose:
+- Email Service Integration.
+- Verification Email.
+- Password Reset Email.
+- OTP Email.
+- Notifications.
+
+==========================================================
+
+13. Channels
+----------------------------------------------------------
+Install:
+pip install channels
+
+Purpose:
+- WebSocket Support.
+- Real-time Chat.
+- Live Notifications.
+- Online/Offline Status.
+
+==========================================================
+
+14. channels-redis
+----------------------------------------------------------
+Install:
+pip install channels-redis
+
+Purpose:
+- Redis backend for Django Channels.
+- Required for WebSockets.
+- Improves performance.
+
+==========================================================
+
+15. Celery
+----------------------------------------------------------
+Install:
+pip install celery
+
+Purpose:
+- Background Task Processing.
+- Send Emails.
+- AI Processing.
+- Notification Processing.
+- Long-running tasks.
+
+==========================================================
+
+16. django-celery-beat
+----------------------------------------------------------
+Install:
+pip install django-celery-beat
+
+Purpose:
+- Schedule periodic tasks.
+- Daily Reports.
+- Weekly Emails.
+- Automatic cleanup.
+
+==========================================================
+
+17. OpenAI
+----------------------------------------------------------
+Install:
+pip install openai
+
+Purpose:
+- AI Chatbot.
+- AI Proposal Generator.
+- AI Resume Builder.
+- AI Project Description Generator.
+- AI Portfolio Suggestions.
+
+Requires:
+OpenAI API Key
+
+==========================================================
+
+18. Razorpay
+----------------------------------------------------------
+Install:
+pip install razorpay
+
+Purpose:
+- Indian Payment Gateway.
+- Project Payments.
+- Wallet Recharge.
+- Freelancer Withdrawals.
+
+Requires:
+Razorpay Key ID
+Razorpay Secret Key
+
+==========================================================
+
+19. Stripe
+----------------------------------------------------------
+Install:
+pip install stripe
+
+Purpose:
+- International Payment Gateway.
+- Global Payments.
+- Credit Card Payments.
+- Subscription Support.
+
+Requires:
+Stripe Secret Key
+
+==========================================================
+
+20. ReportLab
+----------------------------------------------------------
+Install:
+pip install reportlab
+
+Purpose:
+- Generate PDF Files.
+- Resume PDF.
+- Invoice PDF.
+- Payment Receipt.
+
+==========================================================
+
+21. django-imagekit
+----------------------------------------------------------
+Install:
+pip install django-imagekit
+
+Purpose:
+- Image Compression.
+- Image Optimization.
+- Thumbnail Generation.
+- Faster Website Performance.
+
+==========================================================
+
+22. drf-spectacular
+----------------------------------------------------------
+Install:
+pip install drf-spectacular
+
+Purpose:
+- API Documentation.
+- Swagger UI.
+- OpenAPI Documentation.
+- Easy API Testing.
+
+==========================================================
+
+23. django-filter
+----------------------------------------------------------
+Install:
+pip install django-filter
+
+Purpose:
+- Advanced Filtering.
+- Filter Freelancers.
+- Filter Projects.
+- Filter Skills.
+- Budget Filter.
+
+==========================================================
+
+24. drf-nested-routers
+----------------------------------------------------------
+Install:
+pip install drf-nested-routers
+
+Purpose:
+- Nested REST APIs.
+- Example:
+  /projects/1/proposals/
+  /users/5/portfolio/
+
+Makes API structure cleaner.
+
+==========================================================
+
+25. Redis
+----------------------------------------------------------
+Install:
+pip install redis
+
+Purpose:
+- Python Redis Client.
+- Required for:
+    • Channels
+    • Celery
+    • Caching
+    • Real-time Features
+
+Note:
+You also need a Redis Server running locally or in production.
+
+==========================================================
+
+EXTERNAL SERVICES REQUIRED
+==========================================================
+
+1. PostgreSQL
+Purpose:
+Main Production Database.
+
+----------------------------------------------------------
+
+2. Redis Server
+Purpose:
+Required for Channels and Celery.
+
+----------------------------------------------------------
+
+3. OpenAI API
+Purpose:
+AI Features.
+
+----------------------------------------------------------
+
+4. Cloudinary
+Purpose:
+Image Storage.
+
+----------------------------------------------------------
+
+5. Razorpay
+Purpose:
+Indian Payments.
+
+----------------------------------------------------------
+
+6. Stripe
+Purpose:
+International Payments.
+
+----------------------------------------------------------
+
+7. Google OAuth
+Purpose:
+Google Login.
+
+----------------------------------------------------------
+
+8. SMTP / Brevo / SendGrid
+Purpose:
+Email Verification & Notifications.
+
+==========================================================
+
+TOTAL PACKAGES
+==========================================================
+
+25 Python Packages
+
+==========================================================
+
+PROJECT FEATURES SUPPORTED
+==========================================================
+
+✔ Authentication
+✔ JWT Login
+✔ Google Login
+✔ Client Dashboard
+✔ Freelancer Dashboard
+✔ Project Posting
+✔ Proposal System
+✔ Portfolio
+✔ Real-time Chat
+✔ Notifications
+✔ AI Proposal Generator
+✔ AI Resume Builder
+✔ AI Chatbot
+✔ Payments
+✔ PDF Resume
+✔ Image Upload
+✔ Image Optimization
+✔ Email Verification
+✔ API Documentation
+✔ Background Tasks
+✔ Scheduled Jobs
+✔ Production Deployment
+
+==========================================================

@@ -1,0 +1,9 @@
+- [x] Create CSS static folder and style definition (`static/css/styles.css`)
+- [x] Implement global base layout (`templates/base.html`)
+- [x] Redesign homepage template (`templates/home.html`)
+- [x] Configure routing URLs (`config/urls.py`, `accounts/urls.py`, `chatbot/urls.py`)
+- [x] Create signup and login templates (`templates/accounts/register.html`, `templates/accounts/login.html`)
+- [x] Implement accounts views/logout and update templates
+- [x] Implement Chatbot backend and API view (`chatbot/views.py`)
+- [x] Verify functionality
+- [x] Create custom 404 page template (`templates/404.html`) and register url/handler

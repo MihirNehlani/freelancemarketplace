@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Terms of Service | ApexLancer{% endblock %}
+
+{% block extra_css %}
+<style>
+    .legal-section {
+        min-height: 100vh;
+        padding-top: 140px;
+        padding-bottom: 80px;
+        position: relative;
+    }
+    
+    .legal-glow {
+        position: absolute;
+        width: 600px;
+        height: 600px;
+        background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
+        top: 10%;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: -1;
+        pointer-events: none;
+    }
+    
+    .legal-content {
+        max-width: 800px;
+        margin: 0 auto;
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-lg);
+        padding: 60px;
+        box-shadow: var(--shadow-lg);
+    }
+    
+    .legal-header {
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 24px;
+        margin-bottom: 40px;
+    }
+    
+    .legal-header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 12px;
+    }
+    
+    .legal-date {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+    }
+    
+    .legal-body {
+        color: var(--text-secondary);
+        font-size: 1rem;
+        line-height: 1.7;
+    }
+    
+    .legal-body h2 {
+        font-size: 1.5rem;
+        color: var(--text-primary);
+        margin-top: 40px;
+        margin-bottom: 16px;
+    }
+    
+    .legal-body p {
+        margin-bottom: 20px;
+    }
+    
+    .legal-body ul {
+        list-style-type: disc;
+        padding-left: 24px;
+        margin-bottom: 20px;
+    }
+    
+    .legal-body li {
+        margin-bottom: 8px;
+    }
+    
+    @media (max-width: 768px) {
+        .legal-content {
+            padding: 30px 20px;
+        }
+        .legal-header h1 {
+            font-size: 2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="legal-section">
+    <div class="legal-glow"></div>
+    <div class="container">
+        <div class="legal-content">
+            <div class="legal-header">
+                <h1>Terms of Service</h1>
+                <p class="legal-date">Last Updated: July 29, 2026</p>
+            </div>
+            
+            <div class="legal-body">
+                <p>Welcome to ApexLancer. These Terms of Service ("Terms") govern your access to and use of the ApexLancer website, mobile applications, and online freelance marketplace services. By creating an account or using the platform, you agree to comply with and be bound by these Terms.</p>
+                
+                <h2>1. Account Registration and Safety</h2>
+                <p>To access certain features of the platform, you must register for an account. You agree to:</p>
+                <ul>
+                    <li>Provide accurate, current, and complete information during registration.</li>
+                    <li>Maintain the security of your password and accept all risks of unauthorized access to your account.</li>
+                    <li>Select the appropriate role: **Client** (if you are hiring) or **Freelancer** (if you are offering services). Sharing or misrepresenting roles to bypass fees is prohibited.</li>
+                    <li>Notify us immediately at support@apexlancer.ai if you discover any security breaches related to the platform.</li>
+                </ul>
+                
+                <h2>2. User Interactions and Code of Conduct</h2>
+                <p>ApexLancer is a professional marketplace. All users must maintain respectful, clear, and honest communication. You agree NOT to:</p>
+                <ul>
+                    <li>Post projects or portfolios that promote illegal activities, contain offensive content, or violate intellectual property rights.</li>
+                    <li>Offer or request payments outside of the ApexLancer system (known as disintermediation). Doing so bypasses transaction security and will result in permanent account suspension.</li>
+                    <li>Submit plagiarized work, copy template portfolios, or misrepresent your technical capabilities.</li>
+                </ul>
+                
+                <h2>3. Projects and Escrow Milestones</h2>
+                <p>To ensure fair cooperation, the platform utilizes milestone-based arrangements:</p>
+                <ul>
+                    <li><strong>Milestone Creation:</strong> Clients and freelancers agree on clear goals, budgets, and timelines before starting. These are organized as structured project milestones.</li>
+                    <li><strong>Funding Escrow:</strong> Clients fund each milestone budget before the freelancer begins working. Deposits are held securely in our payment vault.</li>
+                    <li><strong>Review & Release:</strong> Once the freelancer submits deliverables, the client has up to 14 days to review. Releasing the milestone disburses payment to the freelancer's wallet. If no action is taken or disputed, support handles review.</li>
+                </ul>
+                
+                <h2>4. Disputes and Resolutions</h2>
+                <p>If a dispute arises regarding milestone deliverables or work quality:</p>
+                <ul>
+                    <li>We encourage clients and freelancers to resolve the issue directly through the platform chat workspace.</li>
+                    <li>If an agreement cannot be reached, either party may file a dispute request. Our support team will review project communication logs, milestone scopes, and submissions to decide on a fair escrow split or refund. The decision made by our mediation team is final.</li>
+                </ul>
+                
+                <h2>5. Platform Fees</h2>
+                <p>ApexLancer charges service fees to cover payment processing, hosting, and customer support. Fee details (such as client deposit charges and freelancer service cuts) are clearly outlined during project funding and payouts. All fees are non-refundable once milestones are completed and released.</p>
+                
+                <h2>6. Disclaimers and Limitation of Liability</h2>
+                <p>The platform is provided "as is" without warranty of any kind. ApexLancer does not employ freelancers and is not responsible for the quality, safety, or legality of completed deliverables. We are not liable for any indirect, incidental, or consequential damages resulting from your transactions or interactions on the platform.</p>
+                
+                <h2>7. Governing Law and Policy Changes</h2>
+                <p>These Terms shall be governed by and construed in accordance with the laws of our operating jurisdiction. We reserve the right to modify these Terms at any time. We will publish the updated document here with an updated "Last Updated" date.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

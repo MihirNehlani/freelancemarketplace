@@ -1,0 +1,384 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Razorpay Test Mode - ApexLancer AI{% endblock %}
+
+{% block extra_css %}
+<style>
+.payment-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+.test-mode-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(234, 179, 8, 0.15);
+    border: 1px solid rgba(234, 179, 8, 0.4);
+    color: #facc15;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 0.35rem 0.85rem;
+    border-radius: 9999px;
+    letter-spacing: 0.03em;
+}
+.amount-chip {
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    padding: 0.6rem 1.2rem;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+.amount-chip:hover, .amount-chip.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+    transform: translateY(-2px);
+}
+.test-info-box {
+    background: rgba(59, 130, 246, 0.08);
+    border: 1px solid rgba(59, 130, 246, 0.25);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+.test-table td, .test-table th {
+    padding: 0.75rem 1rem;
+    border-color: var(--border-color);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            
+            <!-- Page Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                <div>
+                    <h2 class="fw-bold mb-1" style="color: var(--text-primary);">
+                        <i class="bi bi-credit-card-2-front text-primary"></i> Razorpay Test Mode Checkout
+                    </h2>
+                    <p class="text-muted mb-0">Test milestone escrow deposits & wallet funding using Razorpay Sandbox</p>
+                </div>
+                <div>
+                    <span class="test-mode-badge">
+                        <i class="bi bi-shield-check"></i>
+                        {% if is_live_key %}Razorpay Live Test Keys{% else %}Razorpay Sandbox / Test Mode{% endif %}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Testing Credentials Notice -->
+            <div class="test-info-box mb-4">
+                <div class="d-flex gap-2 align-items-start">
+                    <i class="bi bi-info-circle-fill text-primary fs-5 mt-1"></i>
+                    <div>
+                        <strong class="text-white">How Razorpay Test Mode Works:</strong>
+                        <div class="mt-1">
+                            No real money will be charged. You can test complete payments using standard Razorpay test cards or UPI handles:
+                        </div>
+                        <ul class="mb-1 mt-2 ps-3">
+                            <li><strong>UPI:</strong> Use Virtual ID: <code class="text-primary bg-dark px-2 py-0 rounded">success@razorpay</code></li>
+                            <li><strong>Test Card:</strong> Card No: <code class="text-primary bg-dark px-2 py-0 rounded">4111 1111 1111 1111</code> &bull; Expiry: <code class="text-primary bg-dark px-2 py-0 rounded">12/28</code> &bull; CVV: <code class="text-primary bg-dark px-2 py-0 rounded">123</code></li>
+                            <li><strong>OTP:</strong> Any 4-digit code (e.g., <code class="text-primary bg-dark px-2 py-0 rounded">1234</code>)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Checkout Form Card -->
+            <div class="payment-card mb-4">
+                <h4 class="fw-bold text-white mb-3">Deposit Escrow / Add Funds</h4>
+                
+                <!-- Quick Amount Chips -->
+                <label class="form-label text-muted small fw-bold text-uppercase">Select Amount (INR)</label>
+                <div class="d-flex gap-2 flex-wrap mb-3">
+                    <button type="button" class="amount-chip" onclick="selectAmount(500)">₹500</button>
+                    <button type="button" class="amount-chip active" onclick="selectAmount(1000)">₹1,000</button>
+                    <button type="button" class="amount-chip" onclick="selectAmount(2500)">₹2,500</button>
+                    <button type="button" class="amount-chip" onclick="selectAmount(5000)">₹5,000</button>
+                </div>
+
+                <!-- Custom Amount Input -->
+                <div class="mb-3">
+                    <label for="custom-amount" class="form-label text-muted small fw-bold text-uppercase">Custom Amount (₹)</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-dark border-secondary text-white">₹</span>
+                        <input type="number" id="custom-amount" class="form-control bg-dark border-secondary text-white" value="1000" min="1" step="10">
+                    </div>
+                </div>
+
+                <!-- Transaction Purpose -->
+                <div class="mb-4">
+                    <label for="payment-purpose" class="form-label text-muted small fw-bold text-uppercase">Payment Purpose</label>
+                    <select id="payment-purpose" class="form-select bg-dark border-secondary text-white">
+                        <option value="wallet_deposit">Smart Wallet Deposit</option>
+                        <option value="milestone_escrow">Milestone Escrow Deposit</option>
+                        <option value="proposal_hire">Proposal Hire Escrow</option>
+                    </select>
+                </div>
+
+                <!-- Action Button -->
+                <button id="pay-now-btn" class="btn btn-primary w-100 py-3 fw-bold fs-6" onclick="initiateRazorpayPayment()">
+                    <i class="bi bi-lock-fill me-1"></i> Pay Securely with Razorpay (Test Mode)
+                </button>
+                <div id="payment-status-alert" class="alert mt-3 d-none"></div>
+            </div>
+
+            <!-- Transaction History Card -->
+            <div class="payment-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold text-white mb-0">Recent Razorpay Transactions</h5>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="loadPaymentHistory()">
+                        <i class="bi bi-arrow-clockwise"></i> Refresh
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover test-table mb-0 align-middle">
+                        <thead>
+                            <tr class="text-muted small">
+                                <th>Order ID</th>
+                                <th>Amount</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactions-body">
+                            {% for txn in transactions %}
+                            <tr>
+                                <td><code class="text-info">{{ txn.razorpay_order_id }}</code></td>
+                                <td class="fw-bold text-white">₹{{ txn.amount }}</td>
+                                <td><span class="badge bg-secondary">{{ txn.get_transaction_type_display }}</span></td>
+                                <td>
+                                    {% if txn.status == 'paid' %}
+                                    <span class="badge bg-success"><i class="bi bi-check-circle"></i> Paid</span>
+                                    {% elif txn.status == 'created' %}
+                                    <span class="badge bg-warning text-dark">Created</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">{{ txn.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="small text-muted">{{ txn.created_at|date:"M d, Y H:i" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr id="empty-txn-row">
+                                <td colspan="5" class="text-center py-4 text-muted">
+                                    No transactions recorded yet. Click above to test a payment!
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Razorpay Checkout Library -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+function selectAmount(val) {
+    document.getElementById('custom-amount').value = val;
+    document.querySelectorAll('.amount-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.innerText.includes(val.toLocaleString()));
+    });
+}
+
+function getCsrfToken() {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, 10) === ('csrftoken=')) {
+                cookieValue = decodeURIComponent(cookie.substring(10));
+                break;
+            }
+        }
+    }
+    return cookieValue || '{{ csrf_token }}';
+}
+
+async function initiateRazorpayPayment() {
+    const payBtn = document.getElementById('pay-now-btn');
+    const alertBox = document.getElementById('payment-status-alert');
+    const amountVal = parseFloat(document.getElementById('custom-amount').value);
+    const purpose = document.getElementById('payment-purpose').value;
+
+    if (!amountVal || amountVal <= 0) {
+        alert('Please enter a valid amount.');
+        return;
+    }
+
+    payBtn.disabled = true;
+    payBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Preparing Razorpay Order...';
+    alertBox.className = 'alert mt-3 d-none';
+
+    try {
+        // 1. Call backend API to create a Razorpay Order
+        const res = await fetch("{% url 'payments:create_order' %}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": getCsrfToken()
+            },
+            body: JSON.stringify({
+                amount: amountVal,
+                currency: "INR",
+                transaction_type: purpose,
+                description: `ApexLancer Escrow - ₹${amountVal.toLocaleString()}`
+            })
+        });
+
+        const data = await res.json();
+        if (!res.ok || data.status !== 'success') {
+            throw new Error(data.message || 'Failed to initialize payment order.');
+        }
+
+        payBtn.disabled = false;
+        payBtn.innerHTML = '<i class="bi bi-lock-fill me-1"></i> Pay Securely with Razorpay (Test Mode)';
+
+        // If simulated test mode (e.g. before user provides real test API key)
+        if (data.is_simulated) {
+            const simulateSuccess = confirm(
+                `[Razorpay Test Mode Sandbox]\n\n` +
+                `Order ID: ${data.order_id}\n` +
+                `Amount: ₹${data.amount_display}\n\n` +
+                `Click OK to simulate a SUCCESSFUL payment test.\n` +
+                `Click CANCEL to simulate a cancellation.\n\n` +
+                `(To launch the actual Razorpay pop-up window, add your free RAZORPAY_KEY_ID to .env)`
+            );
+
+            if (simulateSuccess) {
+                await verifyPaymentOnServer({
+                    razorpay_order_id: data.order_id,
+                    razorpay_payment_id: "pay_simulated_" + Math.random().toString(36).substring(2, 10),
+                    razorpay_signature: "simulated_signature_ok"
+                });
+            }
+            return;
+        }
+
+        // 2. Open Official Razorpay Checkout Modal
+        const options = {
+            key: data.key_id,
+            amount: data.amount,
+            currency: data.currency,
+            name: "ApexLancer AI",
+            description: data.description,
+            image: "https://cdn-icons-png.flaticon.com/512/3135/3135715.png",
+            order_id: data.order_id,
+            prefill: {
+                name: data.customer.name,
+                email: data.customer.email,
+                contact: data.customer.contact
+            },
+            notes: {
+                purpose: purpose,
+                source: "ApexLancer Test Mode"
+            },
+            theme: {
+                color: "#1db954"
+            },
+            handler: async function (response) {
+                // 3. Signature verification with backend
+                await verifyPaymentOnServer(response);
+            },
+            modal: {
+                ondismiss: function () {
+                    payBtn.disabled = false;
+                    payBtn.innerHTML = '<i class="bi bi-lock-fill me-1"></i> Pay Securely with Razorpay (Test Mode)';
+                }
+            }
+        };
+
+        const rzp = new Razorpay(options);
+        rzp.on('payment.failed', function (response) {
+            alertBox.className = 'alert alert-danger mt-3';
+            alertBox.innerText = `Payment Failed: ${response.error.description} (Code: ${response.error.code})`;
+            alertBox.classList.remove('d-none');
+        });
+        rzp.open();
+
+    } catch (err) {
+        payBtn.disabled = false;
+        payBtn.innerHTML = '<i class="bi bi-lock-fill me-1"></i> Pay Securely with Razorpay (Test Mode)';
+        alertBox.className = 'alert alert-danger mt-3';
+        alertBox.innerText = `Error: ${err.message}`;
+        alertBox.classList.remove('d-none');
+    }
+}
+
+async function verifyPaymentOnServer(payload) {
+    const alertBox = document.getElementById('payment-status-alert');
+    alertBox.className = 'alert alert-info mt-3';
+    alertBox.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Verifying Razorpay payment cryptographic signature...';
+    alertBox.classList.remove('d-none');
+
+    try {
+        const res = await fetch("{% url 'payments:verify_payment' %}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": getCsrfToken()
+            },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (res.ok && data.status === 'success') {
+            alertBox.className = 'alert alert-success mt-3';
+            alertBox.innerHTML = `<strong><i class="bi bi-check-circle-fill"></i> Success!</strong> ${data.message} (Payment ID: <code>${data.payment_id}</code>)`;
+            loadPaymentHistory();
+        } else {
+            alertBox.className = 'alert alert-danger mt-3';
+            alertBox.innerText = data.message || "Payment verification failed.";
+        }
+    } catch (e) {
+        alertBox.className = 'alert alert-danger mt-3';
+        alertBox.innerText = "Error connecting to server for verification.";
+    }
+}
+
+async function loadPaymentHistory() {
+    try {
+        const res = await fetch("{% url 'payments:payment_history' %}");
+        const data = await res.json();
+        if (data.status === 'success' && data.transactions) {
+            const tbody = document.getElementById('transactions-body');
+            if (data.transactions.length === 0) return;
+
+            tbody.innerHTML = data.transactions.map(t => `
+                <tr>
+                    <td><code class="text-info">${t.order_id}</code></td>
+                    <td class="fw-bold text-white">₹${t.amount.toLocaleString()}</td>
+                    <td><span class="badge bg-secondary">${t.type}</span></td>
+                    <td>
+                        <span class="badge bg-${t.status === 'paid' ? 'success' : (t.status === 'created' ? 'warning text-dark' : 'danger')}">
+                            ${t.status === 'paid' ? '<i class="bi bi-check-circle"></i> Paid' : t.status}
+                        </span>
+                    </td>
+                    <td class="small text-muted">${t.created_at}</td>
+                </tr>
+            `).join('');
+        }
+    } catch (e) {
+        console.error(e);
+    }
+}
+</script>
+{% endblock %}

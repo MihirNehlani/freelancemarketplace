@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Authentication Error | ApexLancer AI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .error-section {
+        min-height: calc(100vh - 80px);
+        padding-top: 120px;
+        padding-bottom: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .error-bg-glow {
+        position: absolute;
+        width: 500px;
+        height: 500px;
+        background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
+        top: 40%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: -1;
+        pointer-events: none;
+    }
+    
+    .error-content {
+        max-width: 500px;
+        padding: 0 24px;
+    }
+    
+    .error-code {
+        font-size: 5rem;
+        font-weight: 800;
+        line-height: 1.2;
+        margin-bottom: 16px;
+        background: linear-gradient(135deg, var(--danger) 0%, var(--primary) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        letter-spacing: -0.05em;
+    }
+    
+    .error-title {
+        font-size: 2rem;
+        margin-bottom: 16px;
+        font-weight: 700;
+    }
+    
+    .error-desc {
+        color: var(--text-secondary);
+        font-size: 1.05rem;
+        margin-bottom: 36px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="error-section">
+    <div class="error-bg-glow"></div>
+    <div class="error-content">
+        <div class="error-code">Auth Error</div>
+        <h2 class="error-title">Social Authentication Failed</h2>
+        <p class="error-desc">
+            An error occurred while attempting to sign in with your Google account. This could be due to a cancelled request, expired session, or permission mismatch.
+        </p>
+        <div style="display: flex; gap: 16px; justify-content: center;">
+            <a href="{% url 'login' %}" class="btn btn-secondary btn-lg" style="border: 1px solid var(--border-color);">
+                <i class="bi bi-arrow-left"></i> Back to Login
+            </a>
+            <a href="/" class="btn btn-primary btn-lg">
+                <i class="bi bi-house-door-fill"></i> Return Home
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

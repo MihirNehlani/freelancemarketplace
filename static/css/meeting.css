@@ -1,0 +1,563 @@
+/* ==========================================================
+   ApexLancer AI - Video Meeting Room Stylesheet
+   ========================================================== */
+
+/* --- Meeting Room Layout --- */
+.meeting-room-body {
+    background-color: #0d0f0e;
+    color: var(--text-primary);
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+}
+
+.meeting-header {
+    height: 64px;
+    background: rgba(19, 19, 19, 0.95);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+}
+
+.meeting-header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.meeting-header-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.meeting-header-project {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.meeting-badge-code {
+    background: rgba(29, 185, 84, 0.12);
+    border: 1px solid rgba(29, 185, 84, 0.25);
+    color: var(--primary);
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+}
+
+.meeting-header-center {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.meeting-timer-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-color);
+    padding: 6px 14px;
+    border-radius: var(--radius-full);
+    font-size: 0.85rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+}
+
+.meeting-status-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: var(--radius-full);
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+
+.meeting-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--text-muted);
+}
+
+.meeting-status-pill.status-connected {
+    background: rgba(29, 185, 84, 0.12);
+    border-color: rgba(29, 185, 84, 0.3);
+    color: var(--primary);
+}
+
+.meeting-status-pill.status-connected .meeting-status-dot {
+    background-color: var(--primary);
+    box-shadow: 0 0 8px var(--primary);
+}
+
+.meeting-status-pill.status-waiting {
+    background: rgba(255, 193, 7, 0.1);
+    border-color: rgba(255, 193, 7, 0.3);
+    color: #ffd54f;
+}
+
+.meeting-status-pill.status-waiting .meeting-status-dot {
+    background-color: #ffd54f;
+}
+
+/* --- Main Video Stage --- */
+.meeting-stage {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    gap: 20px;
+    overflow: hidden;
+}
+
+.video-grid {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    max-width: 1600px;
+}
+
+/* Single person view (before remote joins) */
+.video-grid.single-mode {
+    grid-template-columns: 1fr;
+}
+
+.video-card {
+    position: relative;
+    background: #141716;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-md);
+}
+
+.video-card video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #0d0f0e;
+}
+
+.video-card.local-card video {
+    transform: scaleX(-1); /* Mirror local webcam */
+}
+
+.video-card.local-card.screen-sharing video {
+    transform: none; /* Don't mirror screen shares */
+}
+
+/* Video Placeholder / Avatar */
+.video-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(145deg, #161a18, #0e1110);
+    z-index: 2;
+    transition: opacity 0.3s ease;
+}
+
+.video-placeholder.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.video-avatar-circle {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--secondary), var(--primary));
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.2rem;
+    font-weight: 800;
+    box-shadow: var(--shadow-glow);
+    margin-bottom: 14px;
+}
+
+.video-placeholder-name {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.video-placeholder-status {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+/* Overlay badges */
+.video-overlay-bottom {
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 10;
+    pointer-events: none;
+}
+
+.participant-label {
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: var(--radius-full);
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.participant-indicators {
+    display: flex;
+    gap: 8px;
+}
+
+.media-indicator-badge {
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    color: var(--text-primary);
+}
+
+.media-indicator-badge.muted {
+    background: rgba(255, 68, 68, 0.85);
+    color: #fff;
+}
+
+/* --- Bottom Controls Bar --- */
+.meeting-controls {
+    height: 84px;
+    background: rgba(19, 19, 19, 0.98);
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 0 24px;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+}
+
+.ctrl-btn {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 1px solid var(--border-color);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.ctrl-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+    transform: translateY(-2px);
+}
+
+.ctrl-btn.active {
+    background: rgba(29, 185, 84, 0.18);
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.ctrl-btn.muted,
+.ctrl-btn.off {
+    background: rgba(255, 82, 82, 0.2);
+    border-color: rgba(255, 82, 82, 0.6);
+    color: #ff5252;
+}
+
+.ctrl-btn-text {
+    width: auto;
+    border-radius: var(--radius-full);
+    padding: 0 20px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    gap: 8px;
+}
+
+.ctrl-btn-danger {
+    background: #d32f2f;
+    border-color: #d32f2f;
+    color: #fff;
+}
+
+.ctrl-btn-danger:hover {
+    background: #b71c1c;
+    border-color: #b71c1c;
+    color: #fff;
+}
+
+/* --- Banner Alert for Permissions --- */
+.meeting-alert-banner {
+    position: absolute;
+    top: 76px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255, 152, 0, 0.9);
+    color: #131313;
+    padding: 10px 20px;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 200;
+    box-shadow: var(--shadow-md);
+}
+
+.meeting-alert-banner.hidden {
+    display: none;
+}
+
+/* ==========================================================
+   Chat Meeting Card Styles
+   ========================================================== */
+.chat-meeting-card {
+    background: linear-gradient(145deg, rgba(0, 75, 68, 0.25), rgba(20, 31, 28, 0.5));
+    border: 1px solid rgba(29, 185, 84, 0.3);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    width: 320px;
+    max-width: 100%;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.meeting-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 10px;
+}
+
+.meeting-card-title-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.meeting-card-icon {
+    font-size: 1.25rem;
+    color: var(--primary);
+}
+
+.meeting-card-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.meeting-card-status-badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+}
+
+.meeting-card-status-badge.status-scheduled {
+    background: rgba(255, 193, 7, 0.15);
+    color: #ffd54f;
+    border: 1px solid rgba(255, 193, 7, 0.3);
+}
+
+.meeting-card-status-badge.status-active {
+    background: rgba(29, 185, 84, 0.18);
+    color: var(--primary);
+    border: 1px solid rgba(29, 185, 84, 0.35);
+}
+
+.meeting-card-status-badge.status-ended {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-muted);
+}
+
+.meeting-card-status-badge.status-cancelled {
+    background: rgba(255, 82, 82, 0.15);
+    color: #ff5252;
+}
+
+.meeting-card-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.meeting-card-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.meeting-card-meta-item i {
+    color: var(--text-muted);
+}
+
+.meeting-card-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 4px;
+}
+
+.meeting-join-link {
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--primary);
+    color: #131313 !important;
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    transition: all var(--transition-fast);
+}
+
+.meeting-join-link:hover {
+    background: var(--primary-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-glow);
+}
+
+/* --- Schedule Meeting Modal --- */
+.schedule-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(6px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--transition-fast);
+}
+
+.schedule-modal-backdrop.show {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.schedule-modal-dialog {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 480px;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    transform: scale(0.95);
+    transition: transform var(--transition-fast);
+}
+
+.schedule-modal-backdrop.show .schedule-modal-dialog {
+    transform: scale(1);
+}
+
+.schedule-modal-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.schedule-modal-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.schedule-modal-body {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.schedule-modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    background: rgba(0, 0, 0, 0.15);
+}
+
+@media (max-width: 768px) {
+    .video-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr 1fr;
+    }
+    .meeting-header-title {
+        font-size: 0.95rem;
+    }
+    .meeting-header {
+        padding: 0 12px;
+    }
+}

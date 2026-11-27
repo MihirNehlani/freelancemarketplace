@@ -1,0 +1,502 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ freelancer.first_name }} {{ freelancer.last_name }} | {{ profile.title }} | ApexLancer AI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-section {
+        min-height: calc(100vh - 80px);
+        padding-top: clamp(80px, 8vw, 110px);
+        padding-bottom: 60px;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding-left: 24px;
+        padding-right: 24px;
+        position: relative;
+    }
+    
+    .profile-grid {
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        gap: 30px;
+        margin-top: 30px;
+    }
+    
+    .profile-card-left {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-md);
+        padding: 30px 24px;
+        height: fit-content;
+        position: sticky;
+        top: 110px;
+        box-shadow: var(--shadow-sm);
+        text-align: center;
+    }
+    
+    .profile-photo-circle {
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        background-color: var(--bg-tertiary);
+        border: 3px solid var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        margin: 0 auto 20px auto;
+        box-shadow: var(--shadow-glow);
+    }
+    
+    .profile-photo-circle img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .profile-fullname {
+        font-size: 1.45rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        margin-bottom: 4px;
+    }
+    
+    .profile-username {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        display: block;
+        margin-bottom: 12px;
+    }
+    
+    .profile-title-badge {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--primary);
+        background-color: rgba(29, 185, 84, 0.08);
+        border: 1px solid rgba(29, 185, 84, 0.2);
+        padding: 6px 14px;
+        border-radius: var(--radius-full);
+        display: inline-block;
+        margin-bottom: 24px;
+    }
+    
+    .meta-list {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        text-align: left;
+        border-top: 1px solid var(--border-color);
+        padding-top: 24px;
+        margin-top: 24px;
+    }
+    
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 0.88rem;
+        color: var(--text-secondary);
+    }
+    
+    .meta-item i {
+        font-size: 1.1rem;
+        color: var(--primary);
+        width: 20px;
+        text-align: center;
+    }
+    
+    .profile-card-right {
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+    }
+    
+    .info-card {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-md);
+        padding: 35px;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .info-card h3 {
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        margin-bottom: 20px;
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .info-card h3 i {
+        color: var(--primary);
+    }
+    
+    .skills-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    
+    .skill-badge-item {
+        background-color: var(--bg-tertiary);
+        border: 1px solid var(--border-color);
+        color: var(--text-primary);
+        border-radius: var(--radius-full);
+        padding: 6px 16px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        transition: all var(--transition-fast);
+    }
+    
+    .skill-badge-item:hover {
+        border-color: var(--primary);
+        background-color: rgba(29, 185, 84, 0.05);
+        color: var(--primary);
+    }
+    
+    /* Timeline styles for experiences / education */
+    .timeline-container {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        position: relative;
+    }
+    
+    .timeline-item {
+        padding-left: 24px;
+        position: relative;
+        border-left: 2px solid var(--border-color);
+    }
+    
+    .timeline-item::after {
+        content: "";
+        position: absolute;
+        left: -6px;
+        top: 6px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background-color: var(--primary);
+        border: 2px solid var(--bg-secondary);
+    }
+    
+    .timeline-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin-bottom: 4px;
+        color: var(--text-primary);
+    }
+    
+    .timeline-subtitle {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--primary);
+        margin-bottom: 6px;
+    }
+    
+    .timeline-meta {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        margin-bottom: 10px;
+    }
+    
+    .timeline-desc {
+        font-size: 0.88rem;
+        color: var(--text-secondary);
+        line-height: 1.5;
+        margin: 0;
+    }
+    
+    .social-links {
+        display: flex;
+        justify-content: center;
+        gap: 14px;
+        margin-top: 24px;
+        border-top: 1px solid var(--border-color);
+        padding-top: 24px;
+    }
+    
+    .social-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background-color: var(--bg-tertiary);
+        border: 1px solid var(--border-color);
+        color: var(--text-secondary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.15rem;
+        transition: all var(--transition-fast);
+    }
+    
+    .social-btn:hover {
+        background-color: var(--primary);
+        color: #ffffff;
+        border-color: var(--primary);
+        box-shadow: 0 0 8px var(--primary-glow);
+    }
+    
+    @media (max-width: 768px) {
+        .profile-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .profile-card-left {
+            position: relative;
+            top: 0;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-section">
+    
+    <div class="profile-grid">
+        
+        <!-- Left Sidebar (Overview) -->
+        <aside class="profile-card-left">
+            <div class="profile-photo-circle">
+                {% if freelancer.profile_picture %}
+                    <img src="{{ freelancer.profile_picture.url }}" alt="{{ freelancer.first_name }}">
+                {% else %}
+                    <div style="font-size: 4.5rem; color: var(--text-muted); font-weight: 700; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background-color: var(--bg-tertiary);">
+                        {% if freelancer.first_name %}
+                            {{ freelancer.first_name|slice:":1"|upper }}
+                        {% else %}
+                            {{ freelancer.username|slice:":1"|upper }}
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <h2 class="profile-fullname">{% if freelancer.first_name %}{{ freelancer.first_name }} {{ freelancer.last_name }}{% else %}{{ freelancer.username }}{% endif %}</h2>
+            <span class="profile-username">@{{ freelancer.username }}</span>
+            
+            {% if profile.title %}
+                <span class="profile-title-badge">{{ profile.title }}</span>
+            {% endif %}
+            
+            <div class="meta-list">
+                <div class="meta-item">
+                    <i class="bi bi-cash-stack"></i>
+                    <span><b>₹{{ profile.hourly_rate|default:"0.00" }}</b> / hour</span>
+                </div>
+                {% if profile.country and profile.city %}
+                <div class="meta-item">
+                    <i class="bi bi-geo-alt"></i>
+                    <span>{{ profile.city }}, {{ profile.country }}</span>
+                </div>
+                {% endif %}
+                <div class="meta-item">
+                    <i class="bi bi-star"></i>
+                    <span>⭐ <b>{{ profile.rating }}</b> (0 reviews)</span>
+                </div>
+                {% if profile.years_of_experience %}
+                <div class="meta-item">
+                    <i class="bi bi-calendar3"></i>
+                    <span>{{ profile.get_years_of_experience_display }} experience</span>
+                </div>
+                {% endif %}
+                {% if profile.user.phone_number %}
+                <div class="meta-item">
+                    <i class="bi bi-telephone"></i>
+                    <span>{{ profile.user.phone_number }}</span>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Dynamic Connection / Contact Action for Client -->
+            <div style="margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 20px;" id="profile-action-container">
+                {% if request.user.is_authenticated %}
+                    {% if request.user.role == 'client' or request.user.is_superuser %}
+                        {% if connection_status == 'pending' %}
+                            <button type="button" class="btn btn-secondary w-100" id="btn-profile-connect" disabled style="opacity: 0.85; cursor: not-allowed; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600;">
+                                <i class="bi bi-clock-history"></i> Request Sent
+                            </button>
+                        {% elif connection_status == 'accepted' %}
+                            <a href="/?tab=messages&contact={{ freelancer.id }}" class="btn btn-primary w-100" id="btn-profile-connect" style="display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; text-decoration: none;">
+                                <i class="bi bi-chat-dots-fill"></i> Message
+                            </a>
+                        {% elif connection_status == 'declined' %}
+                            <button type="button" class="btn btn-primary w-100" id="btn-profile-connect" onclick="sendProfileConnectionRequest('{{ freelancer.username }}')" style="display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600;">
+                                <i class="bi bi-arrow-repeat"></i> Connect Again
+                            </button>
+                        {% else %}
+                            <button type="button" class="btn btn-primary w-100" id="btn-profile-connect" onclick="sendProfileConnectionRequest('{{ freelancer.username }}')" style="display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600;">
+                                <i class="bi bi-person-plus-fill"></i> Connect
+                            </button>
+                        {% endif %}
+                    {% elif connection_status == 'self' %}
+                        <a href="/#settings" class="btn btn-secondary w-100" style="display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; text-decoration: none;">
+                            <i class="bi bi-pencil-square"></i> Edit Profile
+                        </a>
+                    {% endif %}
+                {% else %}
+                    <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary w-100" style="display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; text-decoration: none;">
+                        <i class="bi bi-person-plus-fill"></i> Connect
+                    </a>
+                {% endif %}
+            </div>
+            
+            <!-- Portfolio and Social Profiles -->
+            <div class="social-links">
+                {% if profile.portfolio_website %}
+                    <a href="{{ profile.portfolio_website }}" target="_blank" class="social-btn" title="Portfolio"><i class="bi bi-globe"></i></a>
+                {% endif %}
+                {% if profile.github_profile %}
+                    <a href="{{ profile.github_profile }}" target="_blank" class="social-btn" title="GitHub"><i class="bi bi-github"></i></a>
+                {% endif %}
+                {% if profile.linkedin_profile %}
+                    <a href="{{ profile.linkedin_profile }}" target="_blank" class="social-btn" title="LinkedIn"><i class="bi bi-linkedin"></i></a>
+                {% endif %}
+            </div>
+        </aside>
+        
+        <!-- Right Column (Detailed profile information) -->
+        <main class="profile-card-right">
+            
+            <!-- About Section -->
+            <section class="info-card">
+                <h3><i class="bi bi-person-fill"></i> About Me</h3>
+                <p style="font-size: 0.95rem; color: var(--text-secondary); line-height: 1.6; margin: 0; white-space: pre-line;">
+                    {{ profile.bio|default:"This freelancer hasn't written a biography yet." }}
+                </p>
+            </section>
+            
+            <!-- Skills Section -->
+            <section class="info-card">
+                <h3><i class="bi bi-award-fill"></i> Skills</h3>
+                <div class="skills-badges">
+                    {% for skill in profile.skills.all %}
+                        <span class="skill-badge-item">{{ skill.name }}</span>
+                    {% empty %}
+                        <span style="color: var(--text-muted); font-size: 0.9rem;">No skills listed.</span>
+                    {% endfor %}
+                </div>
+            </section>
+            
+            <!-- Languages Section -->
+            <section class="info-card">
+                <h3><i class="bi bi-translate"></i> Languages</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px;">
+                    {% for lang in profile.languages.all %}
+                        <div style="background-color: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-weight: 700;">{{ lang.language_name }}</span>
+                            <span style="font-size: 0.8rem; background-color: rgba(29, 185, 84, 0.1); color: var(--primary); padding: 4px 8px; border-radius: var(--radius-full); text-transform: capitalize; font-weight: 600;">{{ lang.get_proficiency_display }}</span>
+                        </div>
+                    {% empty %}
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">No languages configured.</p>
+                    {% endfor %}
+                </div>
+            </section>
+            
+            <!-- Work Experience Section -->
+            <section class="info-card">
+                <h3><i class="bi bi-briefcase-fill"></i> Work Experience</h3>
+                <div class="timeline-container">
+                    {% for exp in profile.experiences.all %}
+                        <div class="timeline-item">
+                            <h4 class="timeline-title">{{ exp.title }}</h4>
+                            <div class="timeline-subtitle">{{ exp.company }}</div>
+                            <div class="timeline-meta">{{ exp.start_date|date:"M Y" }} &mdash; {% if exp.currently_working %}Present{% else %}{{ exp.end_date|date:"M Y" }}{% endif %}</div>
+                            {% if exp.description %}
+                                <p class="timeline-desc">{{ exp.description }}</p>
+                            {% endif %}
+                        </div>
+                    {% empty %}
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">No work experience listed.</p>
+                    {% endfor %}
+                </div>
+            </section>
+            
+            <!-- Education Section -->
+            <section class="info-card">
+                <h3><i class="bi bi-mortarboard-fill"></i> Education</h3>
+                <div class="timeline-container">
+                    {% for edu in profile.educations.all %}
+                        <div class="timeline-item">
+                            <h4 class="timeline-title">{{ edu.degree }} in {{ edu.field_of_study }}</h4>
+                            <div class="timeline-subtitle">{{ edu.institution }}</div>
+                            <div class="timeline-meta">{{ edu.start_year }} &mdash; {% if edu.end_year %}{{ edu.end_year }}{% else %}Ongoing{% endif %}</div>
+                        </div>
+                    {% empty %}
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">No education history listed.</p>
+                    {% endfor %}
+                </div>
+            </section>
+            
+        </main>
+        
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function sendProfileConnectionRequest(username) {
+    const btn = document.getElementById('btn-profile-connect');
+    const originalContent = btn ? btn.innerHTML : '';
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="bi bi-arrow-repeat spin"></i> Sending...';
+    }
+
+    try {
+        const csrftoken = getCookie('csrftoken') || document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+        const response = await fetch('/chat/api/connect/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrftoken,
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({ username: username })
+        });
+
+        const data = await response.json();
+        if (response.ok && (data.status === 'success' || data.connection_status === 'pending')) {
+            showApexToast(data.message || "Connection request sent successfully.", "success", "Connection Request");
+            if (btn) {
+                btn.className = "btn btn-secondary w-100";
+                btn.style.opacity = "0.85";
+                btn.style.cursor = "not-allowed";
+                btn.disabled = true;
+                btn.innerHTML = '<i class="bi bi-clock-history"></i> Request Sent';
+            }
+        } else if (data.connection_status === 'accepted') {
+            showApexToast(data.message || "You are already connected with this freelancer.", "info", "Connected");
+            if (btn) {
+                const container = document.getElementById('profile-action-container');
+                if (container) {
+                    container.innerHTML = `
+                        <a href="/?tab=messages&contact={{ freelancer.id }}" class="btn btn-primary w-100" id="btn-profile-connect" style="display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; text-decoration: none;">
+                            <i class="bi bi-chat-dots-fill"></i> Message
+                        </a>
+                    `;
+                }
+            }
+        } else {
+            showApexToast(data.message || "Could not send connection request.", "warning", "Notice");
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = originalContent;
+            }
+        }
+    } catch (err) {
+        console.error("Profile connection error:", err);
+        showApexToast("Unable to send request. Please try again.", "error", "Network Error");
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = originalContent;
+        }
+    }
+}
+</script>
+{% endblock %}

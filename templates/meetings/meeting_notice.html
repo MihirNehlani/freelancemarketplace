@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ notice_title }} | ApexLancer Meetings{% endblock %}
+
+{% block extra_css %}
+<style>
+.notice-container {
+    min-height: calc(85vh - 80px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+}
+.notice-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 40px;
+    max-width: 520px;
+    width: 100%;
+    text-align: center;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+    overflow: hidden;
+}
+.notice-icon-wrap {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: rgba(29, 185, 84, 0.1);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.2rem;
+    margin: 0 auto 20px auto;
+}
+.notice-card.badge-danger .notice-icon-wrap {
+    background: rgba(255, 180, 171, 0.15);
+    color: var(--danger);
+}
+.notice-card.badge-info .notice-icon-wrap {
+    background: rgba(0, 150, 136, 0.15);
+    color: var(--accent);
+}
+.notice-meta-grid {
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin: 24px 0;
+    text-align: left;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    font-size: 0.85rem;
+}
+.notice-meta-item label {
+    display: block;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+.notice-meta-item span {
+    color: var(--text-primary);
+    font-weight: 500;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="notice-container">
+    <div class="notice-card {{ notice_badge_class }}">
+        <div class="notice-icon-wrap">
+            <i class="bi {{ icon_class|default:'bi-info-circle-fill' }}"></i>
+        </div>
+
+        <span class="badge" style="background: rgba(29, 185, 84, 0.15); color: var(--primary); padding: 4px 12px; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 700; text-transform: uppercase;">
+            {{ notice_badge }}
+        </span>
+
+        <h2 style="font-size: 1.6rem; font-weight: 800; color: var(--text-primary); margin: 14px 0 10px 0;">
+            {{ notice_title }}
+        </h2>
+
+        <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.5;">
+            {{ notice_message }}
+        </p>
+
+        {% if meeting %}
+        <div class="notice-meta-grid">
+            <div class="notice-meta-item">
+                <label>Project</label>
+                <span>{{ meeting.project.title|truncatechars:26 }}</span>
+            </div>
+            <div class="notice-meta-item">
+                <label>Meeting Code</label>
+                <code>{{ meeting.meeting_code }}</code>
+            </div>
+            <div class="notice-meta-item">
+                <label>Date & Time</label>
+                <span>{{ meeting.scheduled_date|date:"d M Y" }} at {{ meeting.scheduled_time|time:"h:i A" }}</span>
+            </div>
+            <div class="notice-meta-item">
+                <label>Duration</label>
+                <span>{{ meeting.duration_minutes }} minutes</span>
+            </div>
+        </div>
+        {% endif %}
+
+        <div style="display: flex; gap: 12px; justify-content: center; margin-top: 24px;">
+            {% if can_refresh %}
+            <button onclick="window.location.reload();" class="btn btn-secondary">
+                <i class="bi bi-arrow-clockwise"></i> Refresh Page
+            </button>
+            {% endif %}
+            <a href="{{ chat_return_url|default:'/' }}" class="btn btn-primary">
+                <i class="bi bi-chat-dots-fill"></i> Return to Chat
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

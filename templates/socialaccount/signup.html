@@ -1,0 +1,287 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}ApexLancer AI | Complete Social Signup{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-section {
+        min-height: calc(100vh - 80px);
+        padding-top: 120px;
+        padding-bottom: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .auth-bg-glow {
+        position: absolute;
+        width: 600px;
+        height: 600px;
+        background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
+        top: 20%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: -1;
+        pointer-events: none;
+    }
+    
+    .auth-card {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-lg);
+        width: 100%;
+        max-width: 480px;
+        padding: 40px;
+        box-shadow: var(--shadow-lg);
+        backdrop-filter: blur(12px);
+    }
+    
+    .auth-header {
+        text-align: center;
+        margin-bottom: 32px;
+    }
+    
+    .auth-header h2 {
+        font-size: 2rem;
+        margin-bottom: 8px;
+    }
+    
+    .auth-header p {
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+    }
+    
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+    
+    .form-control, .form-select {
+        background-color: var(--bg-tertiary);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        padding: 14px 20px;
+        color: var(--text-primary);
+        font-size: 0.95rem;
+        transition: all var(--transition-fast);
+        width: 100%;
+        box-sizing: border-box;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 2px var(--primary-glow);
+        outline: none;
+    }
+
+    .error-list {
+        background-color: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        border-radius: var(--radius-sm);
+        padding: 14px 20px;
+        color: var(--danger);
+        font-size: 0.875rem;
+        margin-bottom: 24px;
+        list-style: disc inside;
+    }
+
+    /* Custom Role Cards Selection */
+    .role-cards-container {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+        margin-bottom: 8px;
+    }
+    
+    .role-card {
+        background-color: var(--bg-tertiary);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        padding: 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        position: relative;
+        transition: all var(--transition-fast);
+    }
+    
+    .role-card:hover {
+        border-color: var(--primary);
+        background-color: var(--primary-glow);
+    }
+    
+    .role-card.active {
+        border-color: var(--primary);
+        background-color: var(--primary-glow);
+        box-shadow: 0 0 0 2px var(--primary-glow);
+    }
+    
+    .role-card-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        background-color: var(--bg-secondary);
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        transition: all var(--transition-fast);
+    }
+    
+    .role-card.active .role-card-icon {
+        background-color: var(--primary);
+        color: #ffffff;
+    }
+    
+    .role-card-details {
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+    }
+    
+    .role-card-title {
+        font-weight: 700;
+        font-size: 0.95rem;
+        color: var(--text-primary);
+    }
+    
+    .role-card-desc {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+    }
+    
+    .role-card-check {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        color: var(--primary);
+        font-size: 1rem;
+        opacity: 0;
+        transform: scale(0.5);
+        transition: all var(--transition-fast);
+    }
+    
+    .role-card.active .role-card-check {
+        opacity: 1;
+        transform: scale(1);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-bg-glow"></div>
+    <div class="auth-card">
+        <div class="auth-header">
+            <h2>Welcome <span class="text-gradient">{{ signup_user.username }}</span></h2>
+            <p>Complete your registration using Google</p>
+        </div>
+
+        {% if form.errors %}
+        <ul class="error-list">
+            {% for field in form %}
+                {% for error in field.errors %}
+                    <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                {% endfor %}
+            {% endfor %}
+            {% for error in form.non_field_errors %}
+                <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        <form method="post" action="{% url 'socialaccount_signup' %}">
+            {% csrf_token %}
+            
+            <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 0.9rem; text-align: center;">
+                You are signing up with your Google account <strong>{{ sociallogin.account.extra_data.email }}</strong>.
+                Please choose your platform role to complete your signup.
+            </p>
+
+            <div class="form-group">
+                <label style="margin-bottom: 4px;">Choose Your Account Role</label>
+                <div class="role-cards-container">
+                    <div class="role-card" data-value="client">
+                        <div class="role-card-icon">
+                            <i class="bi bi-briefcase-fill"></i>
+                        </div>
+                        <div class="role-card-details">
+                            <span class="role-card-title">Client</span>
+                            <span class="role-card-desc">I want to hire talent</span>
+                        </div>
+                        <div class="role-card-check">
+                            <i class="bi bi-check-circle-fill"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="role-card" data-value="freelancer">
+                        <div class="role-card-icon">
+                            <i class="bi bi-code-slash"></i>
+                        </div>
+                        <div class="role-card-details">
+                            <span class="role-card-title">Freelancer</span>
+                            <span class="role-card-desc">I want to find work</span>
+                        </div>
+                        <div class="role-card-check">
+                            <i class="bi bi-check-circle-fill"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="display: none;">
+                    {{ form.role }}
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 14px; margin-top: 10px;">
+                Complete Registration <i class="bi bi-arrow-right-short" style="font-size:1.2rem;"></i>
+            </button>
+        </form>
+    </div>
+</section>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const roleCards = document.querySelectorAll('.role-card');
+        const roleSelect = document.getElementById('id_role');
+        
+        function selectRole(value) {
+            roleCards.forEach(card => {
+                if (card.dataset.value === value) {
+                    card.classList.add('active');
+                } else {
+                    card.classList.remove('active');
+                }
+            });
+            if (roleSelect) {
+                roleSelect.value = value;
+            }
+        }
+        
+        roleCards.forEach(card => {
+            card.addEventListener('click', () => {
+                selectRole(card.dataset.value);
+            });
+        });
+        
+        if (roleSelect && roleSelect.value) {
+            selectRole(roleSelect.value);
+        } else {
+            selectRole('client');
+        }
+    });
+</script>
+{% endblock %}

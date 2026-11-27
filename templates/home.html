@@ -1,0 +1,554 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}ApexLancer | Hire Top Freelance Talent Instantly{% endblock %}
+
+{% block content %}
+<!-- --- Hero Section --- -->
+<section class="hero">
+    <div class="container">
+        <div class="hero-grid">
+            <!-- Left Side Content -->
+            <div class="hero-content">
+                <div class="hero-announcement">
+                    <span class="badge badge-primary">New</span>
+                    <span class="announcement-text">Simplified milestone payments are now live!</span>
+                </div>
+                
+                <h1 class="hero-title">
+                    Find the Perfect <br class="desktop-only-br">
+                    <span class="text-gradient">Freelance Talent</span> <br class="desktop-only-br">
+                    for Your Project
+                </h1>
+                
+                <p class="hero-subtitle">
+                    ApexLancer connects you with verified developers, designers, and writers in minutes. 
+                    Briefly describe what you need, get matched with top candidates, and collaborate securely with milestone-based payments.
+                </p>
+                
+                <div class="hero-buttons">
+                    <a href="/accounts/register/?role=client" class="btn btn-primary btn-lg">Hire Vetted Talent</a>
+                    <a href="/accounts/register/?role=freelancer" class="btn btn-outline btn-lg">Find Freelance Work</a>
+                </div>
+                
+                <div class="hero-trust">
+                    <p class="trust-title">Talent trusted by teams at</p>
+                    <div class="trust-logos">
+                        <span style="font-family: var(--font-heading); font-weight: 800; font-size: 1.15rem; color: var(--text-muted); letter-spacing: -0.02em;">Google</span>
+                        <span style="font-family: var(--font-heading); font-weight: 700; font-size: 1.15rem; color: var(--text-muted); letter-spacing: 0.1em;">META</span>
+                        <span style="font-family: var(--font-heading); font-weight: 800; font-size: 1.15rem; color: var(--text-muted); letter-spacing: -0.05em;">Microsoft</span>
+                        <span style="font-family: var(--font-heading); font-weight: 800; font-size: 1.15rem; color: var(--text-muted); letter-spacing: 0.05em;">NETFLIX</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Side Visual -->
+            <div class="hero-visual">
+                <div class="hero-glow"></div>
+                <div class="hero-img-wrapper">
+                    <img src="{% static 'images/hero_illustration.png' %}" alt="ApexLancer Matching Platform" class="hero-image">
+                    
+                    <!-- Floating Badge 1 -->
+                    <div class="floating-card floating-card-1">
+                        <div class="card-icon">
+                            <i class="bi bi-person-check-fill"></i>
+                        </div>
+                        <div class="card-info">
+                            <span class="label">Top Match Found</span>
+                            <span class="val">Developer in 2 mins</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Floating Badge 2 -->
+                    <div class="floating-card floating-card-2">
+                        <div class="card-icon">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+                        <div class="card-info">
+                            <span class="label">Payment Protected</span>
+                            <span class="val">Milestone Funded</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- --- Stats Section --- -->
+<section class="stats">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <span class="stat-num" data-target="18" data-prefix="₹" data-suffix="M+" data-decimals="0" data-final="₹18M+">₹18M+</span>
+                <span class="stat-label">Paid to Freelancers</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-num" data-target="99.4" data-prefix="" data-suffix="%" data-decimals="1" data-final="99.4%">99.4%</span>
+                <span class="stat-label">Project Success Rate</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-num" data-target="3" data-prefix="< " data-suffix=" mins" data-decimals="0" data-final="< 3 mins">&lt; 3 mins</span>
+                <span class="stat-label">Average Match Time</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-num" data-target="24" data-prefix="" data-suffix="/7" data-decimals="0" data-final="24/7">24/7</span>
+                <span class="stat-label">Support Available</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- --- Features Section --- -->
+<section class="section" id="features">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-tag">Features</span>
+            <h2 class="section-title">Everything You Need to Get Work Done</h2>
+            <p class="section-subtitle">We make hiring and working online straightforward, safe, and efficient. Avoid long recruiting cycles and administrative headaches.</p>
+        </div>
+        
+        <div class="features-grid">
+            <!-- Feature 1 -->
+            <div class="feature-card">
+                <div class="feature-icon-wrapper">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <h3 class="feature-card-title">Smart Matchmaking</h3>
+                <p class="feature-card-text">Our system analyzes your project requirements and automatically connects you with matching candidates, saving you hours of browsing through profiles.</p>
+            </div>
+            
+            <!-- Feature 2 -->
+            <div class="feature-card">
+                <div class="feature-icon-wrapper">
+                    <i class="bi bi-file-earmark-text"></i>
+                </div>
+                <h3 class="feature-card-title">Milestone Builder</h3>
+                <p class="feature-card-text">Briefly outline your project requirements, and we'll help you organize the workflow into clear, manageable steps with recommended timelines.</p>
+            </div>
+            
+            <!-- Feature 3 -->
+            <div class="feature-card">
+                <div class="feature-icon-wrapper">
+                    <i class="bi bi-shield-lock-fill"></i>
+                </div>
+                <h3 class="feature-card-title">Secure Escrow Payments</h3>
+                <p class="feature-card-text">Fund milestones as you go. Payments are held securely in escrow and only released to the freelancer once you review and approve the deliverables.</p>
+            </div>
+            
+            <!-- Feature 4 -->
+            <div class="feature-card">
+                <div class="feature-icon-wrapper">
+                    <i class="bi bi-chat-left-dots-fill"></i>
+                </div>
+                <h3 class="feature-card-title">Direct Communication</h3>
+                <p class="feature-card-text">Chat, share files, and hold voice meetings directly through our secure platform workspace. Keep your project coordination all in one place.</p>
+            </div>
+            
+            <!-- Feature 5 -->
+            <div class="feature-card">
+                <div class="feature-icon-wrapper">
+                    <i class="bi bi-translate"></i>
+                </div>
+                <h3 class="feature-card-title">Language Translation</h3>
+                <p class="feature-card-text">Work with talent worldwide. Our built-in chat translation automatically translates messages into your preferred language in real time.</p>
+            </div>
+            
+            <!-- Feature 6 -->
+            <div class="feature-card">
+                <div class="feature-icon-wrapper">
+                    <i class="bi bi-graph-up"></i>
+                </div>
+                <h3 class="feature-card-title">Fair Market Pricing</h3>
+                <p class="feature-card-text">Our platform monitors industry trends to suggest fair, competitive project rates based on specific goals, ensuring you pay and earn fairly.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- --- Interactive Sandbox Simulator Section --- -->
+<section class="section sandbox" id="simulator">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-tag">Interactive Preview</span>
+            <h2 class="section-title">Try Our Matchmaking Simulator</h2>
+            <p class="section-subtitle">Select a category, enter your project details, and see how our system quickly matches you with qualified talent and drafts milestones.</p>
+        </div>
+        
+        <div class="sandbox-container">
+            <!-- Left Input Panel -->
+            <div class="sandbox-form">
+                <h3 style="font-size: 1.5rem; margin-bottom: 10px;">Find a Match</h3>
+                <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 10px;">Select a specialization and describe your project goals below.</p>
+                
+                <div class="form-group">
+                    <label>Required Specialization</label>
+                    <!-- Custom Dropdown Wrapper -->
+                    <div class="custom-dropdown" id="sim-role-dropdown">
+                        <!-- Dropdown Trigger Button -->
+                        <div class="dropdown-trigger">
+                            <span class="selected-option" data-value="ai-engineer">AI / Machine Learning Engineer</span>
+                            <i class="bi bi-chevron-down dropdown-arrow"></i>
+                        </div>
+                        <!-- Dropdown Options List -->
+                        <div class="dropdown-options">
+                            <div class="dropdown-option active" data-value="ai-engineer">AI / Machine Learning Engineer</div>
+                            <div class="dropdown-option" data-value="fullstack">Full-Stack React & Django Developer</div>
+                            <div class="dropdown-option" data-value="uiux">UI/UX Designer & Brand Architect</div>
+                        </div>
+                    </div>
+                    <!-- Hidden native select for standard script actions integration -->
+                    <select id="sim-role" style="display: none;">
+                        <option value="ai-engineer">AI / Machine Learning Engineer</option>
+                        <option value="fullstack">Full-Stack React & Django Developer</option>
+                        <option value="uiux">UI/UX Designer & Brand Architect</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="sim-desc">Project Brief (What are you building?)</label>
+                    <input type="text" id="sim-desc" class="form-control-input" placeholder="e.g. Build an online store with credit card checkout..." value="Build an online store with credit card checkout...">
+                </div>
+                
+                <button type="button" id="simulate-btn" class="btn btn-primary" style="margin-top: 10px;">
+                    <i class="bi bi-search"></i> Search Matching Profiles
+                </button>
+            </div>
+            
+            <!-- Right Output Screen -->
+            <div class="sandbox-output" id="sandbox-output">
+                <div class="sandbox-output-header">
+                    <div class="window-dots">
+                        <span class="dot dot-red"></span>
+                        <span class="dot dot-yellow"></span>
+                        <span class="dot dot-green"></span>
+                    </div>
+                    <span style="font-size: 0.75rem; font-family: monospace; color: var(--text-muted);">apexlancer-match-console</span>
+                </div>
+                
+                <div class="sandbox-screen" id="sandbox-screen">
+                    <div class="screen-placeholder">
+                        <div class="screen-placeholder-icon">
+                            <i class="bi bi-people-fill" style="color: var(--primary);"></i>
+                        </div>
+                        <h4>Matchmaking Console Ready</h4>
+                        <p style="font-size: 0.9rem; margin-top: 8px;">Fill in the project details on the left and click "Search Matching Profiles" to preview matches.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- --- How It Works Section --- -->
+<section class="section" id="how-it-works">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-tag">Process</span>
+            <h2 class="section-title">How ApexLancer Works</h2>
+            <p class="section-subtitle">We provide a clear and secure process to help clients and freelancers work together with confidence.</p>
+        </div>
+        
+        <div class="timeline">
+            <!-- Step 1 -->
+            <div class="timeline-item left">
+                <div class="timeline-content">
+                    <div class="timeline-number">01</div>
+                    <h3>Post Your Project</h3>
+                    <p>Describe your project goals and required skills. Our platform organizes your brief into structured milestones with suggested budgets and timelines.</p>
+                </div>
+            </div>
+            
+            <!-- Step 2 -->
+            <div class="timeline-item right">
+                <div class="timeline-content">
+                    <div class="timeline-number">02</div>
+                    <h3>Choose Your Match</h3>
+                    <p>Our system reviews verified profiles and matches you with top candidates. Review portfolios, rates, and reviews, then select the freelancer that fits your project.</p>
+                </div>
+            </div>
+            
+            <!-- Step 3 -->
+            <div class="timeline-item left">
+                <div class="timeline-content">
+                    <div class="timeline-number">03</div>
+                    <h3>Fund Milestones Safely</h3>
+                    <p>Secure the project by depositing payment for the first milestone. The funds are held safely in escrow, ensuring protection for both sides.</p>
+                </div>
+            </div>
+            
+            <!-- Step 4 -->
+            <div class="timeline-item right">
+                <div class="timeline-content">
+                    <div class="timeline-number">04</div>
+                    <h3>Review and Release</h3>
+                    <p>The freelancer submits completed work for each milestone. Review the deliverables, chat about adjustments, and release the funds when you are satisfied.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- --- Talent Spotlight Section --- -->
+<section class="section spotlight-section" id="spotlight">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-tag">Talent Pool</span>
+            <h2 class="section-title">Verified Freelancers</h2>
+            <p class="section-subtitle">Meet some of the top-rated independent specialists actively working on our platform.</p>
+        </div>
+        
+        <div class="talent-grid">
+            <!-- Talent 1 -->
+            <div class="talent-card">
+                <div class="talent-avatar-wrapper">
+                    <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=120&h=120" alt="Amara Nwosu" class="talent-avatar">
+                    <span class="talent-verified"><i class="bi bi-patch-check-fill"></i></span>
+                </div>
+                <h4>Amara Nwosu</h4>
+                <p class="talent-title">Data Scientist</p>
+                <div class="talent-rating">
+                    <i class="bi bi-star-fill"></i> 4.95 <span>(47 projects)</span>
+                </div>
+                <div class="talent-skills">
+                    <span class="talent-skill">Python</span>
+                    <span class="talent-skill">Data Analysis</span>
+                    <span class="talent-skill">Machine Learning</span>
+                </div>
+                <div class="talent-bottom">
+                    <span class="talent-rate">₹85 <span>/ hr</span></span>
+                    <a href="/accounts/register/" class="talent-link">View Profile</a>
+                </div>
+            </div>
+            
+            <!-- Talent 2 -->
+            <div class="talent-card">
+                <div class="talent-avatar-wrapper">
+                    <img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&q=80&w=120&h=120" alt="Lucas Silva" class="talent-avatar">
+                    <span class="talent-verified"><i class="bi bi-patch-check-fill"></i></span>
+                </div>
+                <h4>Lucas Silva</h4>
+                <p class="talent-title">Mobile App Developer</p>
+                <div class="talent-rating">
+                    <i class="bi bi-star-fill"></i> 4.98 <span>(82 projects)</span>
+                </div>
+                <div class="talent-skills">
+                    <span class="talent-skill">React Native</span>
+                    <span class="talent-skill">iOS</span>
+                    <span class="talent-skill">Android</span>
+                </div>
+                <div class="talent-bottom">
+                    <span class="talent-rate">₹75 <span>/ hr</span></span>
+                    <a href="/accounts/register/" class="talent-link">View Profile</a>
+                </div>
+            </div>
+            
+            <!-- Talent 3 -->
+            <div class="talent-card">
+                <div class="talent-avatar-wrapper">
+                    <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&q=80&w=120&h=120" alt="Yuki Tanaka" class="talent-avatar">
+                    <span class="talent-verified"><i class="bi bi-patch-check-fill"></i></span>
+                </div>
+                <h4>Yuki Tanaka</h4>
+                <p class="talent-title">UI/UX Designer</p>
+                <div class="talent-rating">
+                    <i class="bi bi-star-fill"></i> 5.00 <span>(54 projects)</span>
+                </div>
+                <div class="talent-skills">
+                    <span class="talent-skill">Figma</span>
+                    <span class="talent-skill">Wireframing</span>
+                    <span class="talent-skill">Web Design</span>
+                </div>
+                <div class="talent-bottom">
+                    <span class="talent-rate">₹90 <span>/ hr</span></span>
+                    <a href="/accounts/register/" class="talent-link">View Profile</a>
+                </div>
+            </div>
+            
+            <!-- Talent 4 -->
+            <div class="talent-card">
+                <div class="talent-avatar-wrapper">
+                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=120&h=120" alt="Devon Miller" class="talent-avatar">
+                    <span class="talent-verified"><i class="bi bi-patch-check-fill"></i></span>
+                </div>
+                <h4>Devon Miller</h4>
+                <p class="talent-title">Python & Web Developer</p>
+                <div class="talent-rating">
+                    <i class="bi bi-star-fill"></i> 4.91 <span>(63 projects)</span>
+                </div>
+                <div class="talent-skills">
+                    <span class="talent-skill">Python</span>
+                    <span class="talent-skill">Django</span>
+                    <span class="talent-skill">SQL</span>
+                </div>
+                <div class="talent-bottom">
+                    <span class="talent-rate">₹80 <span>/ hr</span></span>
+                    <a href="/accounts/register/" class="talent-link">View Profile</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- --- Testimonials Section --- -->
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-tag">Testimonials</span>
+            <h2 class="section-title">What Our Users Say</h2>
+            <p class="section-subtitle">Discover how businesses and independent specialists use our platform to work together successfully.</p>
+        </div>
+        
+        <div class="testimonials-grid">
+            <!-- Testimonial 1 -->
+            <div class="testimonial-card">
+                <i class="bi bi-quote quote-icon"></i>
+                <p class="testimonial-content">
+                    "Working on ApexLancer.AI allowed us to transform an innovative idea into a real-world application. I was responsible for building the backend architecture, implementing secure authentication, AI-powered matching, and scalable APIs. Every feature was designed with performance, security, and usability in mind to deliver a professional freelancing platform."
+                </p>
+                <div class="testimonial-author">
+                    <div class="author-avatar-placeholder">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    <div class="author-info">
+                        <h5>Mihir Nehlani</h5>
+                        <p>Backend Developer (Python & Django)</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Testimonial 2 -->
+            <div class="testimonial-card">
+                <i class="bi bi-quote quote-icon"></i>
+                <p class="testimonial-content">
+                    "Designing the frontend of ApexLancer.AI was both exciting and rewarding. My focus was to create a clean, responsive, and engaging interface that makes every interaction simple and intuitive. From modern UI components to seamless user flows, every detail was carefully designed to provide an outstanding experience for both freelancers and clients."
+                </p>
+                <div class="testimonial-author">
+                    <div class="author-avatar-placeholder">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    <div class="author-info">
+                        <h5>Mihir Nehlani </h5>
+                        <p>Frontend Developer (UI/UX)</p>
+                    </div>
+                </div>
+            </div> 
+        </div>
+    </div>
+</section>
+
+<!-- --- Call To Action Section --- -->
+<section class="container cta-section">
+    <div class="cta-banner">
+        <h2 class="cta-title">Ready to Find the <br class="desktop-only-br"><span class="text-gradient">Right Talent?</span></h2>
+        <p class="cta-desc">Join companies and independent professionals collaborating securely using milestone-based escrow on our platform.</p>
+        <div class="cta-buttons">
+            <a href="/accounts/register/?role=client" class="btn btn-primary btn-lg">Hire Vetted Talent</a>
+            <a href="/accounts/register/?role=freelancer" class="btn btn-outline btn-lg">Browse Projects</a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Numeric Stats Section Counter Animation (Starts from 0 and rolls up to exact final values)
+(function() {
+    function initStatsCounter() {
+        if (window.__statsCounterInitialized) return;
+        
+        const statsSection = document.querySelector(".stats");
+        if (!statsSection) return;
+
+        const statElements = statsSection.querySelectorAll(".stat-num");
+        if (!statElements || statElements.length === 0) return;
+
+        window.__statsCounterInitialized = true;
+
+        const defaultStats = [
+            { target: 18, decimals: 0, prefix: "₹", suffix: "M+", final: "₹18M+" },
+            { target: 99.4, decimals: 1, prefix: "", suffix: "%", final: "99.4%" },
+            { target: 3, decimals: 0, prefix: "< ", suffix: " mins", final: "< 3 mins" },
+            { target: 24, decimals: 0, prefix: "", suffix: "/7", final: "24/7" }
+        ];
+
+        const items = Array.from(statElements).map((el, i) => {
+            const def = defaultStats[i] || {};
+            const target = el.dataset.target !== undefined ? parseFloat(el.dataset.target) : (def.target || 0);
+            const decimals = el.dataset.decimals !== undefined ? parseInt(el.dataset.decimals, 10) : (def.decimals || 0);
+            const prefix = el.dataset.prefix !== undefined ? el.dataset.prefix : (def.prefix || "");
+            const suffix = el.dataset.suffix !== undefined ? el.dataset.suffix : (def.suffix || "");
+            const final = el.dataset.final || def.final || el.textContent.trim();
+
+            return { el, target, decimals, prefix, suffix, final };
+        });
+
+        // Initialize values to 0 before animation triggers
+        items.forEach(item => {
+            const zeroVal = item.decimals > 0 ? (0).toFixed(item.decimals) : "0";
+            item.el.textContent = `${item.prefix}${zeroVal}${item.suffix}`;
+        });
+
+        let animated = false;
+
+        function startAnimation() {
+            if (animated) return;
+            animated = true;
+
+            const duration = 1800; // 1.8 seconds duration
+            const startTime = performance.now();
+
+            function easeOutCubic(t) {
+                return 1 - Math.pow(1 - t, 3);
+            }
+
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const ease = easeOutCubic(progress);
+
+                items.forEach(item => {
+                    if (progress >= 1) {
+                        item.el.textContent = item.final;
+                    } else {
+                        const currentVal = item.target * ease;
+                        const formatted = item.decimals > 0 
+                            ? currentVal.toFixed(item.decimals) 
+                            : Math.floor(currentVal);
+                        item.el.textContent = `${item.prefix}${formatted}${item.suffix}`;
+                    }
+                });
+
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+
+            requestAnimationFrame(update);
+        }
+
+        // Trigger animation when the stats section scrolls into view
+        if ("IntersectionObserver" in window) {
+            const observer = new IntersectionObserver((entries, obs) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        startAnimation();
+                        obs.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.15 });
+
+            observer.observe(statsSection);
+        } else {
+            startAnimation();
+        }
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initStatsCounter);
+    } else {
+        initStatsCounter();
+    }
+})();
+</script>
+{% endblock %}

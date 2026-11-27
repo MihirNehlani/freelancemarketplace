@@ -1,0 +1,200 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ApexLancer AI - The world's first decentralized, AI-native freelance marketplace. Hire elite vetted talent in seconds with smart escrow and automated code checks.">
+    <meta name="keywords" content="freelance, marketplace, artificial intelligence, smart contracts, blockchain escrow, vetted developers, copywriters, designers, AI matching">
+    <meta name="author" content="ApexLancer Team">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+    <meta property="og:title" content="ApexLancer AI | Decentralized Freelancing Powered by AI">
+    <meta property="og:description" content="Hire elite vetted talent in seconds with smart escrow and automated code checks.">
+    <meta property="og:image" content="{% static 'images/hero_illustration.png' %}">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="{{ request.build_absolute_uri }}">
+    <meta property="twitter:title" content="ApexLancer AI | Decentralized Freelancing Powered by AI">
+    <meta property="twitter:description" content="Hire elite vetted talent in seconds with smart escrow and automated code checks.">
+    <meta property="twitter:image" content="{% static 'images/hero_illustration.png' %}">
+
+    <title>{% block title %}ApexLancer AI | AI-Powered Decentralized Freelance Marketplace{% endblock %}</title>
+
+    <!-- Bootstrap Icons CDN -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <!-- Global CSS -->
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- --- Header --- -->
+    <header class="header bg-blur">
+        <div class="container">
+            <nav class="navbar">
+                <!-- Logo -->
+                <a href="/" class="logo">
+                    <div class="logo-icon">Λ</div>
+                    <span>ApexLancer<span class="text-gradient" style="font-weight: 800;">.AI</span></span>
+                </a>
+                
+                <!-- Nav Menu -->
+                <ul class="nav-menu">
+                    <li><a href="/#features" class="nav-link">Features</a></li>
+                    <li><a href="/#simulator" class="nav-link">AI Simulator</a></li>
+                    <li><a href="/#how-it-works" class="nav-link">How It Works</a></li>
+                    <li><a href="/#spotlight" class="nav-link">Talent Pool</a></li>
+                    <!-- Mobile Auth Links -->
+                    {% if user.is_authenticated %}
+                        {% if user.role == 'client' %}
+                        <li class="mobile-only-auth"><a href="{% url 'client_dashboard' %}" class="btn btn-secondary btn-sm nav-mobile-btn">Dashboard</a></li>
+                        {% elif user.role == 'freelancer' %}
+                        <li class="mobile-only-auth"><a href="{% url 'freelancer_dashboard' %}" class="btn btn-secondary btn-sm nav-mobile-btn">Dashboard</a></li>
+                        {% else %}
+                        <li class="mobile-only-auth"><a href="/admin/" class="btn btn-secondary btn-sm nav-mobile-btn">Admin Panel</a></li>
+                        {% endif %}
+                        <li class="mobile-only-auth"><a href="{% url 'logout' %}" class="btn btn-primary btn-sm nav-mobile-btn">Sign Out</a></li>
+                    {% else %}
+                        <li class="mobile-only-auth"><a href="/accounts/login/" class="btn btn-secondary btn-sm nav-mobile-btn">Sign In</a></li>
+                        <li class="mobile-only-auth"><a href="/accounts/register/" class="btn btn-primary btn-sm nav-mobile-btn">Join Platform</a></li>
+                    {% endif %}
+                </ul>
+                
+                <!-- Nav Actions -->
+                <div class="nav-actions">
+                    <!-- Light/Dark Toggle -->
+                    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle Theme">
+                        <i class="bi bi-sun-fill"></i>
+                    </button>
+                    
+                    <!-- Auth Links (Desktop Only) -->
+                    <div class="desktop-only-auth">
+                        {% if user.is_authenticated %}
+                        {% if user.role == 'client' %}
+                        <a href="{% url 'client_dashboard' %}" class="btn btn-secondary btn-sm">Dashboard</a>
+                        {% elif user.role == 'freelancer' %}
+                        <a href="{% url 'freelancer_dashboard' %}" class="btn btn-secondary btn-sm">Dashboard</a>
+                        {% else %}
+                        <a href="/admin/" class="btn btn-secondary btn-sm">Admin Panel</a>
+                        {% endif %}
+                        <a href="{% url 'logout' %}" class="btn btn-primary btn-sm">Sign Out</a>
+                        {% else %}
+                        <a href="/accounts/login/" class="btn btn-secondary btn-sm">Sign In</a>
+                        <a href="/accounts/register/" class="btn btn-primary btn-sm">Join Platform</a>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Mobile Hamburger -->
+                    <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation Menu">
+                        <i class="bi bi-list"></i>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- --- Main Content Block --- -->
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- --- Footer --- -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="/" class="logo">
+                        <div class="logo-icon">Λ</div>
+                        <span>ApexLancer<span class="text-gradient" style="font-weight: 800;">.AI</span></span>
+                    </a>
+                    <p>Decentralizing the future of work. Vetted talent, smart contracts, secure escrows, all optimized by artificial intelligence.</p>
+                    <div class="social-links">
+                        <a href="#" class="social-link" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
+                        <a href="#" class="social-link" aria-label="GitHub"><i class="bi bi-github"></i></a>
+                        <a href="#" class="social-link" aria-label="Discord"><i class="bi bi-discord"></i></a>
+                        <a href="#" class="social-link" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-col" data-footer-col>
+                    <h4 class="footer-col-title"><span>For Clients</span><i class="bi bi-chevron-down footer-col-chevron"></i></h4>
+                    <ul class="footer-links">
+                        <li><a href="#" class="footer-link">Find Vetted Talent</a></li>
+                        <li><a href="#" class="footer-link">Post a Project</a></li>
+                        <li><a href="#" class="footer-link">Smart Escrow Security</a></li>
+                        <li><a href="#" class="footer-link">AI Matching Engine</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-col" data-footer-col>
+                    <h4 class="footer-col-title"><span>For Freelancers</span><i class="bi bi-chevron-down footer-col-chevron"></i></h4>
+                    <ul class="footer-links">
+                        <li><a href="#" class="footer-link">Browse Open Roles</a></li>
+                        <li><a href="#" class="footer-link">AI Proposal Builder</a></li>
+                        <li><a href="#" class="footer-link">Instant Payouts</a></li>
+                        <li><a href="#" class="footer-link">Apex Vetted Badge</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-col" data-footer-col>
+                    <h4 class="footer-col-title"><span>Platform</span><i class="bi bi-chevron-down footer-col-chevron"></i></h4>
+                    <ul class="footer-links">
+                        <li><a href="#" class="footer-link">Pricing Models</a></li>
+                        <li><a href="#" class="footer-link">API Documentation</a></li>
+                        <li><a href="#" class="footer-link">Governance / Token</a></li>
+                        <li><a href="#" class="footer-link">System Status</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-col" data-footer-col>
+                    <h4 class="footer-col-title"><span>Company</span><i class="bi bi-chevron-down footer-col-chevron"></i></h4>
+                    <ul class="footer-links">
+                        <li><a href="#" class="footer-link">About Us</a></li>
+                        <li><a href="#" class="footer-link">Our Tech Stack</a></li>
+                        <li><a href="#" class="footer-link">Press Kit</a></li>
+                        <li><a href="#" class="footer-link">Security Audit</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2026 ApexLancer.AI. All rights reserved. Built for security, speed, and intelligence.</p>
+                <div class="footer-legal">
+                    <a href="{% url 'privacy_policy' %}">Privacy Policy</a>
+                    <a href="{% url 'terms_and_services' %}">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Global JS -->
+    <script src="{% static 'js/main.js' %}"></script>
+    
+    {% if messages %}
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            {% for message in messages %}
+                {% if 'success' in message.tags %}
+                    showApexToast("{{ message|escapejs }}", "success", "Success");
+                {% elif 'error' in message.tags or 'danger' in message.tags %}
+                    showApexToast("{{ message|escapejs }}", "error", "Notice");
+                {% elif 'warning' in message.tags %}
+                    showApexToast("{{ message|escapejs }}", "warning", "Warning");
+                {% else %}
+                    showApexToast("{{ message|escapejs }}", "info", "ApexLancer");
+                {% endif %}
+            {% endfor %}
+        });
+    </script>
+    {% endif %}
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

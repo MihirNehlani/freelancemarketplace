@@ -1,0 +1,174 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ meeting.title }} | ApexLancer Meeting</title>
+
+    <!-- Bootstrap Icons CDN -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <!-- Design System Styles -->
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <link rel="stylesheet" href="{% static 'css/meeting.css' %}">
+</head>
+<body class="meeting-room-body">
+
+    <!-- Top Meeting Header -->
+    <header class="meeting-header">
+        <div class="meeting-header-left">
+            <a href="{{ chat_return_url }}" class="btn btn-secondary btn-sm" style="padding: 6px 12px; border-radius: var(--radius-sm);" title="Return to Chat">
+                <i class="bi bi-chevron-left"></i>
+            </a>
+            <div>
+                <h1 class="meeting-header-title">
+                    {{ meeting.title }}
+                    <span class="meeting-badge-code">{{ meeting.meeting_code }}</span>
+                </h1>
+                <span class="meeting-header-project">{{ project.title|truncatechars:40 }}</span>
+            </div>
+        </div>
+
+        <div class="meeting-header-center">
+            <div class="meeting-timer-pill">
+                <i class="bi bi-stopwatch"></i>
+                <span id="meeting-timer">00:00</span>
+            </div>
+            <div class="meeting-status-pill status-waiting" id="meeting-status-pill">
+                <span class="meeting-status-dot"></span>
+                <span id="meeting-status-text">Connecting...</span>
+            </div>
+        </div>
+
+        <div class="meeting-header-right">
+            {% if is_host %}
+            <button class="btn btn-danger btn-sm" id="btn-end-meeting" style="padding: 6px 14px; font-weight: 600;">
+                <i class="bi bi-slash-circle"></i> End Meeting
+            </button>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- Alert Banner (Microphone/Camera errors) -->
+    <div class="meeting-alert-banner hidden" id="meeting-alert-banner">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <span id="meeting-alert-text"></span>
+    </div>
+
+    <!-- Main Stage: 2-Person Video Grid -->
+    <main class="meeting-stage">
+        <div class="video-grid" id="video-grid">
+            
+            <!-- Local Participant Video Card -->
+            <div class="video-card local-card" id="local-video-card">
+                <video id="local-video" autoplay playsinline muted></video>
+
+                <!-- Avatar placeholder when camera is off -->
+                <div class="video-placeholder hidden" id="local-placeholder">
+                    <div class="video-avatar-circle">
+                        {{ user.username|slice:":2"|upper }}
+                    </div>
+                    <div class="video-placeholder-name">{{ user.get_full_name|default:user.username }} (You)</div>
+                    <div class="video-placeholder-status">Camera is off</div>
+                </div>
+
+                <div class="video-overlay-bottom">
+                    <div class="participant-label">
+                        <i class="bi bi-person-fill"></i>
+                        <span>{{ user.get_full_name|default:user.username }} (You)</span>
+                    </div>
+                    <div class="participant-indicators">
+                        <div class="media-indicator-badge" id="local-mic-badge">
+                            <i class="bi bi-mic-fill"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Remote Participant Video Card -->
+            <div class="video-card remote-card" id="remote-video-card">
+                <video id="remote-video" autoplay playsinline></video>
+
+                <!-- Remote Placeholder (Waiting or camera off) -->
+                <div class="video-placeholder" id="remote-placeholder">
+                    <div class="video-avatar-circle" style="background: linear-gradient(135deg, #2b3a4a, #4a6572);">
+                        {% if other_user %}
+                            {{ other_user.username|slice:":2"|upper }}
+                        {% else %}
+                            ??
+                        {% endif %}
+                    </div>
+                    <div class="video-placeholder-name" id="remote-participant-name">
+                        {% if other_user %}
+                            {{ other_user.get_full_name|default:other_user.username }}
+                        {% else %}
+                            Participant
+                        {% endif %}
+                    </div>
+                    <div class="video-placeholder-status" id="remote-placeholder-status">
+                        Waiting for other participant to join...
+                    </div>
+                </div>
+
+                <div class="video-overlay-bottom">
+                    <div class="participant-label">
+                        <i class="bi bi-person-badge"></i>
+                        <span id="remote-participant-label">
+                            {% if other_user %}
+                                {{ other_user.get_full_name|default:other_user.username }}
+                            {% else %}
+                                Remote Peer
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="participant-indicators">
+                        <div class="media-indicator-badge" id="remote-mic-badge">
+                            <i class="bi bi-mic-fill"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Bottom Controls Bar -->
+    <footer class="meeting-controls">
+        <!-- Microphone Button -->
+        <button class="ctrl-btn" id="btn-toggle-mic" title="Mute/Unmute Microphone">
+            <i class="bi bi-mic-fill"></i>
+        </button>
+
+        <!-- Camera Button -->
+        <button class="ctrl-btn" id="btn-toggle-cam" title="Turn Camera On/Off">
+            <i class="bi bi-camera-video-fill"></i>
+        </button>
+
+        <!-- Screen Share Button -->
+        <button class="ctrl-btn ctrl-btn-text" id="btn-share-screen" title="Share Screen">
+            <i class="bi bi-display"></i>
+            <span class="d-none d-md-inline">Share Screen</span>
+        </button>
+
+        <!-- Leave Meeting Button -->
+        <button class="ctrl-btn ctrl-btn-text ctrl-btn-danger" id="btn-leave-meeting" title="Leave Meeting">
+            <i class="bi bi-telephone-x-fill"></i>
+            <span>Leave Meeting</span>
+        </button>
+    </footer>
+
+    <!-- Hidden Configuration Data for JavaScript -->
+    <div id="meeting-config"
+         data-meeting-id="{{ meeting.id }}"
+         data-meeting-code="{{ meeting.meeting_code }}"
+         data-chat-return-url="{{ chat_return_url }}"
+         data-is-host="{{ is_host|yesno:'true,false' }}"
+         data-ice-servers="{{ ice_servers_json }}"
+         data-current-user="{{ user_json }}">
+    </div>
+
+    <!-- WebRTC Meeting Client Script -->
+    <script src="{% static 'js/meeting.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,4202 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Client Dashboard | ApexLancer AI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/meeting.css' %}">
+<style>
+    .dashboard-container {
+        min-height: calc(100vh - 80px);
+        padding-top: clamp(80px, 8vw, 105px);
+        padding-bottom: clamp(30px, 5vw, 60px);
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: clamp(16px, 2.5vw, 30px);
+        max-width: 1400px;
+        margin: 0 auto;
+        padding-left: clamp(12px, 3vw, 24px);
+        padding-right: clamp(12px, 3vw, 24px);
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* Sidebar Styles */
+    .dashboard-sidebar {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-md);
+        padding: 30px 20px;
+        height: fit-content;
+        position: sticky;
+        top: 110px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .user-profile-section {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 24px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .user-profile-main {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .user-avatar {
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        color: #ffffff;
+        font-size: 1.3rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        margin-bottom: 0;
+        box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+    }
+
+    .user-info-text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    .user-greeting {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        line-height: 1.2;
+    }
+
+    .user-name {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        line-height: 1.25;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .user-role-badge {
+        font-size: 0.7rem;
+        background-color: rgba(16, 185, 129, 0.12);
+        color: var(--primary);
+        padding: 5px 12px;
+        border-radius: var(--radius-full);
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        flex-shrink: 0;
+    }
+
+    .sidebar-menu {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .sidebar-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        color: var(--text-secondary);
+        text-decoration: none;
+        border-radius: var(--radius-sm);
+        font-weight: 500;
+        font-size: 0.95rem;
+        transition: all var(--transition-fast);
+        cursor: pointer;
+        border-left: 3px solid transparent;
+    }
+
+    .sidebar-link:hover {
+        color: var(--text-primary);
+        background-color: var(--bg-tertiary);
+    }
+
+    .sidebar-link.active {
+        color: var(--primary);
+        background-color: rgba(29, 185, 84, 0.12);
+        font-weight: 600;
+        border-left: 3px solid var(--primary);
+    }
+
+    /* Main Content Area */
+    .dashboard-main {
+        min-width: 0; /* Prevents flex overflow */
+    }
+
+    /* Tab Switcher panels */
+    .tab-panel {
+        display: none;
+        flex-direction: column;
+        gap: 30px;
+        animation: tabFadeIn 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .tab-panel.active {
+        display: flex;
+    }
+
+    @keyframes tabFadeIn {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .welcome-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .welcome-header h1 {
+        font-size: 2.2rem;
+        font-weight: 800;
+        margin-bottom: 6px;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+    }
+
+    .stat-card {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-md);
+        padding: 24px;
+        position: relative;
+        overflow: hidden;
+        transition: all var(--transition-fast);
+    }
+
+    .stat-card:hover {
+        border-color: var(--primary);
+        transform: translateY(-2px);
+    }
+
+    .stat-glow {
+        position: absolute;
+        width: 120px;
+        height: 120px;
+        right: -30px;
+        bottom: -30px;
+        pointer-events: none;
+    }
+
+    .stat-label {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        margin-bottom: 8px;
+    }
+
+    .stat-val {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        line-height: 1;
+        margin-bottom: 6px;
+    }
+
+    .stat-desc {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+    }
+
+    /* Card Panels */
+    .panel-card {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-md);
+        padding: 30px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .panel-header h3 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    /* Project List Table */
+    .project-table-container {
+        overflow-x: auto;
+    }
+
+    .project-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .project-table th {
+        color: var(--text-muted);
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .project-table td {
+        padding: 16px;
+        border-bottom: 1px solid var(--border-color);
+        color: var(--text-primary);
+        font-size: 0.95rem;
+        vertical-align: middle;
+    }
+
+    .project-table tr:hover {
+        background-color: var(--bg-tertiary);
+    }
+
+    .project-title {
+        font-weight: 600;
+        color: var(--text-primary);
+        transition: color var(--transition-fast);
+    }
+
+    .project-table tr:hover .project-title {
+        color: var(--primary);
+    }
+
+    .project-tag {
+        font-size: 0.75rem;
+        background-color: var(--bg-tertiary);
+        border: 1px solid var(--border-color);
+        padding: 4px 10px;
+        border-radius: var(--radius-sm);
+        color: var(--text-secondary);
+        margin-right: 6px;
+        white-space: nowrap;
+        display: inline-block;
+    }
+
+    /* Client Overview Project Posting Cards */
+    .overview-projects-list {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .client-posting-card {
+        padding: 24px 26px;
+        background-color: var(--bg-primary);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        transition: all var(--transition-fast);
+        position: relative;
+    }
+
+    .client-posting-card:hover {
+        border-color: var(--primary);
+        background-color: var(--bg-tertiary);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .posting-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 18px;
+        margin-bottom: 10px;
+    }
+
+    .posting-title {
+        font-size: 1.18rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        line-height: 1.45;
+        margin: 0;
+        transition: color var(--transition-fast);
+    }
+
+    .client-posting-card:hover .posting-title {
+        color: var(--primary);
+    }
+
+    .posting-ref {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        background: rgba(255, 255, 255, 0.04);
+        padding: 3px 10px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-color);
+    }
+
+    .posting-budget-block {
+        text-align: right;
+        flex-shrink: 0;
+        padding-left: 12px;
+    }
+
+    .posting-budget-label {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        margin-bottom: 2px;
+    }
+
+    .posting-budget-val {
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: var(--primary);
+        line-height: 1.2;
+    }
+
+    .job-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        color: var(--text-muted);
+        font-size: 0.82rem;
+        margin-top: 10px;
+        margin-bottom: 14px;
+    }
+
+    .job-meta span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border-color);
+        padding: 5px 12px;
+        border-radius: var(--radius-sm);
+        color: var(--text-secondary);
+    }
+
+    .tag-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        flex: 1;
+    }
+
+    .posting-card-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        padding-top: 16px;
+        border-top: 1px solid rgba(255, 255, 255, 0.07);
+        margin-top: 14px;
+    }
+
+    .posting-action-btn {
+        flex-shrink: 0;
+    }
+
+    .job-desc-wrapper {
+        margin-top: 10px;
+        margin-bottom: 14px;
+    }
+
+    .job-desc-short, .job-desc-full {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        line-height: 1.55;
+        margin-bottom: 4px;
+        max-width: 700px;
+        white-space: pre-line;
+    }
+
+    .job-desc-full {
+        animation: fadeInDesc 0.25s ease;
+    }
+
+    @keyframes fadeInDesc {
+        from { opacity: 0; transform: translateY(-3px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .btn-view-more {
+        background: none;
+        border: none;
+        color: var(--primary);
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 2px 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        transition: all var(--transition-fast);
+    }
+
+    .btn-view-more:hover {
+        color: var(--text-primary);
+        text-decoration: underline;
+    }
+
+    .btn-view-more i {
+        font-size: 0.75rem;
+    }
+
+    .status-badge {
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 6px 14px;
+        border-radius: var(--radius-full);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .status-badge.active {
+        background-color: rgba(16, 185, 129, 0.1);
+        border: 1px solid rgba(16, 185, 129, 0.2);
+        color: var(--success);
+    }
+
+    .status-badge.pending {
+        background-color: rgba(245, 158, 11, 0.1);
+        border: 1px solid rgba(245, 158, 11, 0.2);
+        color: var(--warning);
+    }
+
+    .status-badge.completed {
+        background-color: rgba(16, 185, 129, 0.1);
+        border: 1px solid rgba(16, 185, 129, 0.2);
+        color: var(--primary);
+    }
+
+    /* Floating CTA */
+    .post-cta {
+        background: linear-gradient(135deg, var(--bg-tertiary) 0%, var(--bg-secondary) 100%);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-md);
+        padding: 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .post-cta-glow {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 150px;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(20, 168, 0, 0.05));
+        pointer-events: none;
+    }
+
+    /* Forms Custom Design */
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .form-control-glass {
+        background-color: var(--bg-primary);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        padding: 14px 20px;
+        color: var(--text-primary);
+        font-family: var(--font-body);
+        font-size: 0.95rem;
+        transition: all var(--transition-fast);
+    }
+
+    .form-control-glass:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px var(--primary-glow);
+        outline: none;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    /* Milestones Builder */
+    .milestone-builder-item {
+        background-color: var(--bg-primary);
+        border: 1px solid var(--border-color);
+        padding: 16px;
+        border-radius: var(--radius-sm);
+        margin-bottom: 12px;
+        display: grid;
+        grid-template-columns: 2fr 1fr auto;
+        gap: 16px;
+        align-items: center;
+    }
+
+    /* Custom Dropdown Styling (Exact match to Home AI Matchmaking Simulator) */
+    .custom-dropdown {
+        position: relative;
+        width: 100%;
+        user-select: none;
+    }
+
+    .dropdown-trigger {
+        background-color: #0f0f0f;
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        padding: 14px 20px;
+        color: var(--text-primary);
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+        transition: all var(--transition-fast);
+    }
+
+    .dropdown-trigger:hover {
+        border-color: var(--primary);
+        background-color: #0f0f0f;
+    }
+
+    .custom-dropdown.open .dropdown-trigger {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 2px rgba(29, 185, 84, 0.1);
+        background-color: #0f0f0f;
+    }
+
+    .dropdown-arrow {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        transition: transform var(--transition-fast);
+    }
+
+    .custom-dropdown.open .dropdown-arrow {
+        transform: rotate(180deg);
+    }
+
+    .dropdown-options {
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 0;
+        width: 100%;
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        box-shadow: var(--shadow-lg);
+        z-index: 100;
+        display: none;
+        overflow: hidden;
+        animation: dropdownFadeIn 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .custom-dropdown.open .dropdown-options {
+        display: block;
+    }
+
+    .dropdown-option {
+        padding: 14px 20px;
+        font-size: 0.95rem;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: all var(--transition-fast);
+    }
+
+    .dropdown-option:hover {
+        background-color: var(--bg-tertiary);
+        color: var(--text-primary);
+        padding-left: 20px;
+    }
+
+    .dropdown-option.active {
+        background-color: var(--primary-glow);
+        color: var(--primary);
+        font-weight: 600;
+    }
+
+    @keyframes dropdownFadeIn {
+        0% { opacity: 0; transform: translateY(-10px); }
+        100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Modal Overlay */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0,0,0,0.85);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        backdrop-filter: blur(10px);
+        padding: 20px;
+    }
+
+    .modal-content {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        width: 100%;
+        max-width: 650px;
+        max-height: 85vh;
+        overflow-y: auto;
+        padding: 30px;
+        box-shadow: var(--shadow-lg);
+        animation: modalScaleUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes modalScaleUp {
+        from { transform: scale(0.95); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+
+    /* Messages / Chat UI Styling */
+    .chat-interface {
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        height: 650px;
+        background-color: var(--bg-secondary);
+    }
+
+    .chat-sidebar {
+        border-right: 1px solid var(--border-color);
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 0;
+        background-color: var(--bg-secondary);
+        overflow: hidden;
+    }
+
+    .chat-search-bar {
+        padding: 16px;
+        border-bottom: 1px solid var(--border-color);
+        flex-shrink: 0;
+    }
+
+    .chat-list {
+        flex: 1 1 0%;
+        min-height: 0;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .chat-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px;
+        border-bottom: 1px solid rgba(255,255,255,0.02);
+        cursor: pointer;
+        transition: all var(--transition-fast);
+        text-align: left;
+    }
+
+    .chat-item:hover {
+        background-color: var(--bg-tertiary);
+    }
+
+    .chat-item.active {
+        background-color: var(--primary-glow);
+        border-left: 3px solid var(--primary);
+    }
+
+    .chat-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+        color: #fff;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        flex-shrink: 0;
+    }
+
+    .chat-details {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .chat-name-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 4px;
+    }
+
+    .chat-name {
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 0.95rem;
+    }
+
+    .chat-time {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+    }
+
+    .chat-message-preview {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .unread-dot {
+        width: 8px;
+        height: 8px;
+        background-color: var(--secondary);
+        border-radius: 50%;
+        margin-left: 6px;
+        flex-shrink: 0;
+    }
+
+    .chat-window {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 0;
+        min-width: 0;
+        background-color: var(--bg-primary);
+        overflow: hidden;
+        position: relative;
+    }
+
+    .chat-window-header {
+        padding: 16px 24px;
+        border-bottom: 1px solid var(--border-color);
+        background-color: var(--bg-secondary);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-shrink: 0;
+    }
+
+    .chat-active-user {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .chat-window-messages {
+        flex: 1 1 0%;
+        min-height: 0;
+        padding: 24px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .chat-bubble-container {
+        display: flex;
+        flex-direction: column;
+        max-width: 75%;
+    }
+
+    .chat-bubble-container.incoming {
+        align-self: flex-start;
+        align-items: flex-start;
+    }
+
+    .chat-bubble-container.outgoing {
+        align-self: flex-end;
+        align-items: flex-end;
+    }
+
+    .chat-bubble {
+        padding: 14px 20px;
+        border-radius: var(--radius-md);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        word-break: break-word;
+    }
+
+    .chat-bubble-container.incoming .chat-bubble {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        color: var(--text-primary);
+        border-bottom-left-radius: 4px;
+    }
+
+    .chat-bubble-container.outgoing .chat-bubble {
+        background-color: var(--primary);
+        color: #fff;
+        border-bottom-right-radius: 4px;
+    }
+
+    .chat-msg-time {
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        margin-top: 4px;
+    }
+
+    .chat-ai-notification {
+        align-self: center;
+        background: linear-gradient(90deg, rgba(20, 168, 0, 0.08) 0%, rgba(16, 185, 129, 0.08) 100%);
+        border: 1px solid rgba(16, 185, 129, 0.2);
+        padding: 12px 22px;
+        border-radius: var(--radius-sm);
+        color: var(--secondary);
+        font-size: 0.85rem;
+        max-width: 85%;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .chat-input-row {
+        padding: 16px 24px;
+        border-top: 1px solid var(--border-color);
+        background-color: var(--bg-secondary);
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-shrink: 0;
+    }
+
+    .chat-file-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        padding: 10px 14px;
+        background: rgba(29, 185, 84, 0.08);
+        border: 1px solid rgba(29, 185, 84, 0.2);
+        border-radius: var(--radius-sm);
+        color: var(--text-primary);
+        transition: all var(--transition-fast);
+    }
+
+    .chat-file-card:hover {
+        background: rgba(29, 185, 84, 0.16);
+        border-color: rgba(29, 185, 84, 0.4);
+    }
+
+    /* Financials & Escrow Visuals */
+    .wallet-card-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 20px;
+    }
+
+    .smart-wallet-banner {
+        /* Default Dark Theme background */
+        background: linear-gradient(135deg, #052e16 0%, #090d16 100%);
+        border: 1px solid rgba(29, 185, 84, 0.45);
+        border-radius: var(--radius-lg);
+        padding: 30px 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.5);
+    }
+
+    .smart-wallet-glow {
+        position: absolute;
+        top: -60px;
+        right: -60px;
+        width: 200px;
+        height: 200px;
+        background: radial-gradient(circle, rgba(29, 185, 84, 0.35) 0%, transparent 70%);
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .smart-wallet-content {
+        display: flex;
+        flex-direction: column;
+        z-index: 1;
+    }
+
+    .smart-wallet-label {
+        font-size: 0.82rem;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+    }
+
+    .smart-wallet-amount {
+        font-size: 2.6rem;
+        font-weight: 800;
+        color: #ffffff; /* Default Dark Theme amount color */
+        margin-top: 8px;
+        margin-bottom: 8px;
+        letter-spacing: -0.02em;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    .smart-wallet-extra {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .smart-wallet-extra::before {
+        content: '';
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        background-color: var(--primary);
+        border-radius: 50%;
+        box-shadow: 0 0 8px var(--primary);
+    }
+
+    .smart-wallet-deposit-btn {
+        z-index: 1;
+        transition: all var(--transition-fast) !important;
+    }
+
+    /* Light Theme Smart Wallet Overrides */
+    [data-theme="light"] .smart-wallet-banner {
+        background: linear-gradient(135deg, rgba(29, 185, 84, 0.08) 0%, var(--bg-secondary) 100%);
+        border: 1px solid rgba(29, 185, 84, 0.25);
+        box-shadow: 0 10px 25px -10px rgba(29, 185, 84, 0.15);
+    }
+
+    [data-theme="light"] .smart-wallet-glow {
+        background: radial-gradient(circle, rgba(29, 185, 84, 0.15) 0%, transparent 70%);
+    }
+
+    [data-theme="light"] .smart-wallet-amount {
+        color: var(--text-primary);
+        text-shadow: none;
+    }
+
+    .escrow-item-card {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-sm);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        transition: border-color var(--transition-fast);
+    }
+
+    .escrow-item-card:hover {
+        border-color: var(--secondary);
+    }
+
+    .escrow-address {
+        font-family: monospace;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        background-color: var(--bg-primary);
+        padding: 4px 8px;
+        border-radius: 4px;
+        width: fit-content;
+        user-select: all;
+    }
+
+    /* Settings Navigation Tabs */
+    .settings-nav {
+        display: flex;
+        gap: 12px;
+        border-bottom: 1px solid var(--border-color);
+        margin-bottom: 24px;
+    }
+
+    .settings-tab-btn {
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        padding: 10px 16px;
+        font-weight: 500;
+        font-size: 0.95rem;
+        cursor: pointer;
+        position: relative;
+    }
+
+    .settings-tab-btn:hover {
+        color: var(--text-primary);
+    }
+
+    .settings-tab-btn.active {
+        color: var(--primary);
+        font-weight: 600;
+    }
+
+    .settings-tab-btn.active::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background-color: var(--primary);
+    }
+
+    /* AI Generator Card Styles */
+    .ai-generator-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .ai-generator-title-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .ai-generator-subtitle {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+    }
+
+    .ai-generator-input-wrapper {
+        display: flex;
+        gap: 12px;
+        align-items: stretch;
+        flex-wrap: wrap;
+    }
+
+    .ai-generator-textarea {
+        flex: 1;
+        min-width: 260px;
+        resize: none;
+        background-color: var(--bg-primary);
+    }
+
+    .ai-generator-btn-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        justify-content: center;
+    }
+
+    .ai-generator-btn-group .btn {
+        white-space: nowrap;
+        height: 42px;
+        padding: 0 18px;
+    }
+
+    .ai-generator-btn-group #btn-download-project-pdf {
+        font-size: 0.82rem;
+        border-color: rgba(29, 185, 84, 0.35);
+        color: var(--primary);
+        height: 34px;
+    }
+
+    /* --- Responsive Cascade System --- */
+    @media (max-width: 1200px) {
+        .dashboard-container {
+            grid-template-columns: 250px 1fr;
+            gap: 20px;
+        }
+        
+        .stats-grid {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+    }
+
+    @media (max-width: 992px) {
+        .dashboard-container {
+            grid-template-columns: 1fr;
+            padding-top: 80px;
+            padding-bottom: 40px;
+        }
+
+        .dashboard-sidebar {
+            position: relative;
+            top: 0;
+            width: 100%;
+            padding: 16px 14px;
+            margin-bottom: 16px;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            justify-content: flex-start;
+            overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
+            gap: 8px;
+            padding: 2px 2px 8px 2px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(29, 185, 84, 0.4) transparent;
+            margin: 0;
+            width: 100%;
+        }
+        .sidebar-menu::-webkit-scrollbar {
+            height: 4px;
+            display: block;
+        }
+        .sidebar-menu::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+        .sidebar-menu::-webkit-scrollbar-thumb {
+            background: rgba(29, 185, 84, 0.4);
+            border-radius: 4px;
+        }
+
+        .sidebar-menu li {
+            flex-shrink: 0;
+            display: inline-block;
+        }
+
+        .sidebar-link {
+            white-space: nowrap;
+            flex-shrink: 0;
+            padding: 9px 15px;
+            font-size: 0.88rem;
+            border-left: none;
+            border-radius: var(--radius-sm);
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all var(--transition-fast);
+        }
+
+        .sidebar-link:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+        }
+
+        .sidebar-link.active {
+            border-left: none;
+            background-color: rgba(29, 185, 84, 0.18);
+            color: var(--primary);
+            border-color: rgba(29, 185, 84, 0.4);
+            box-shadow: 0 0 10px rgba(29, 185, 84, 0.2);
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .wallet-card-grid {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .chat-interface {
+            grid-template-columns: 1fr;
+            height: 550px;
+            position: relative;
+        }
+
+        .chat-sidebar {
+            display: flex;
+            width: 100%;
+            height: 100%;
+        }
+
+        .chat-window {
+            display: none;
+            width: 100%;
+            height: 100%;
+        }
+
+        .chat-interface.show-window .chat-sidebar {
+            display: none;
+        }
+
+        .chat-interface.show-window .chat-window {
+            display: flex;
+        }
+        
+        .chat-back-btn {
+            display: inline-flex !important;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .welcome-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .welcome-header h1 {
+            font-size: 1.65rem;
+        }
+
+        .welcome-header .btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        .post-cta {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 14px;
+        }
+
+        .post-cta .btn {
+            width: 100%;
+        }
+
+        .ai-generator-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .ai-generator-input-wrapper {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .ai-generator-textarea {
+            width: 100%;
+            min-width: 0;
+            min-height: 80px;
+        }
+
+        .ai-generator-btn-group {
+            width: 100%;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .ai-generator-btn-group .btn {
+            width: 100% !important;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .dashboard-container {
+            padding-left: 12px;
+            padding-right: 12px;
+            padding-top: 76px;
+            gap: 16px;
+        }
+
+        .welcome-header h1 {
+            font-size: 1.45rem;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .stat-card {
+            padding: 16px;
+        }
+
+        .stat-val {
+            font-size: 1.75rem;
+        }
+
+        .panel-card {
+            padding: 16px 14px;
+        }
+
+        .smart-wallet-banner {
+            flex-direction: column;
+            align-items: stretch;
+            padding: 24px 20px;
+            gap: 20px;
+        }
+
+        .smart-wallet-amount {
+            font-size: 2.1rem;
+        }
+
+        .smart-wallet-deposit-btn {
+            width: 100% !important;
+        }
+
+        .milestone-builder-item {
+            flex-direction: column;
+            align-items: stretch;
+            background-color: var(--bg-tertiary);
+            padding: 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        .milestone-builder-item input {
+            width: 100% !important;
+        }
+
+        .milestone-builder-item button {
+            width: 100% !important;
+        }
+
+        .chat-input-row {
+            padding: 12px 14px;
+        }
+
+        .chat-input-row .btn-primary {
+            padding: 10px 16px;
+            font-size: 0.88rem;
+        }
+
+        .client-posting-card {
+            padding: 16px 14px;
+        }
+
+        .posting-card-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .posting-budget-block {
+            text-align: left;
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .posting-budget-val {
+            font-size: 1.2rem;
+        }
+
+        .posting-card-footer {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 10px;
+        }
+
+        .posting-action-btn,
+        .posting-action-btn .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    @media (max-width: 360px) {
+        .dashboard-container {
+            padding-left: 8px;
+            padding-right: 8px;
+            padding-top: 68px;
+        }
+
+        .dashboard-sidebar {
+            padding: 12px 10px;
+        }
+
+        .user-profile-section {
+            gap: 8px;
+        }
+
+        .user-avatar {
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+            font-size: 1.05rem;
+        }
+
+        .user-greeting {
+            font-size: 0.75rem;
+        }
+
+        .user-name {
+            font-size: 0.88rem;
+        }
+
+        .user-role-badge {
+            font-size: 0.6rem;
+            padding: 3px 8px;
+        }
+
+        .sidebar-link {
+            padding: 7px 11px;
+            font-size: 0.78rem;
+            gap: 6px;
+        }
+
+        .welcome-header h1 {
+            font-size: 1.3rem;
+        }
+
+        .panel-card {
+            padding: 12px 10px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Sidebar Navigation -->
+    <aside class="dashboard-sidebar">
+        <div class="user-profile-section">
+            <div class="user-profile-main">
+                <div class="user-avatar">
+                    {% if user.first_name %}
+                        {{ user.first_name|slice:":1"|upper }}
+                    {% elif user.client_profile.company_name %}
+                        {{ user.client_profile.company_name|slice:":1"|upper }}
+                    {% else %}
+                        {{ user.username|slice:":1"|upper }}
+                    {% endif %}
+                </div>
+                <div class="user-info-text">
+                    <span class="user-greeting">Welcome,</span>
+                    <span class="user-name">{% if user.first_name %}{{ user.first_name }}{% elif user.client_profile.company_name %}{{ user.client_profile.company_name }}{% else %}{{ user.username }}{% endif %}</span>
+                </div>
+            </div>
+            <span class="user-role-badge">CLIENT</span>
+        </div>
+        
+        <ul class="sidebar-menu">
+            <li><a class="sidebar-link active" data-tab="dashboard-overview"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+            <li><a class="sidebar-link" data-tab="post-project"><i class="bi bi-folder-plus"></i> Post a Project</a></li>
+            <li><a class="sidebar-link" data-tab="find-talent"><i class="bi bi-search"></i> Find Talent</a></li>
+            <li><a class="sidebar-link" data-tab="my-projects"><i class="bi bi-briefcase"></i> My Projects</a></li>
+            <li><a class="sidebar-link" data-tab="messages"><i class="bi bi-chat-text"></i> Messages</a></li>
+            <li><a class="sidebar-link" data-tab="escrow-financials"><i class="bi bi-wallet2"></i> Escrow Financials</a></li>
+            <li><a class="sidebar-link" data-tab="settings"><i class="bi bi-gear"></i> Settings</a></li>
+        </ul>
+    </aside>
+
+    <!-- Main Dashboard Content -->
+    <main class="dashboard-main">
+
+        <!-- ==============================================
+             1. DASHBOARD OVERVIEW PANEL
+             ============================================== -->
+        <div id="dashboard-overview" class="tab-panel active">
+            {% if client_projects.count == 0 %}
+            <!-- Welcome Card -->
+            <div class="post-cta" style="background: linear-gradient(135deg, rgba(29, 185, 84, 0.15) 0%, rgba(0, 0, 0, 0.6) 100%); margin-bottom: 25px; border: 1px solid var(--primary);">
+                <div class="post-cta-glow"></div>
+                <div style="z-index: 1;">
+                    <h2 style="font-weight: 800; color: var(--text-primary); margin-bottom: 6px;">Welcome to ApexLancer.AI</h2>
+                    <p style="color: var(--text-secondary); font-size: 1rem; max-width: 600px;">Find the right talent and get your project moving. Complete your profile, search for top-vetted developers, or post a new project scope.</p>
+                    <div style="display: flex; gap: 12px; margin-top: 15px;">
+                        <button class="btn btn-primary btn-sm" onclick="switchTab('post-project')"><i class="bi bi-folder-plus"></i> Post a Project</button>
+                        <button class="btn btn-secondary btn-sm" style="border: 1px solid var(--border-color);" onclick="switchTab('find-talent')"><i class="bi bi-search"></i> Find Talent</button>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if client_profile.profile_completion_percentage < 100 %}
+            <!-- Profile Completion Card -->
+            <div class="panel-card" style="margin-bottom: 25px; padding: 25px; border-left: 4px solid var(--primary);">
+                <h4 style="font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">Complete Your Client Profile</h4>
+                
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-weight: 700; font-size: 0.85rem;">
+                    <span style="color: var(--text-secondary);">Profile Completion</span>
+                    <span style="color: var(--primary);">{{ client_profile.profile_completion_percentage }}%</span>
+                </div>
+                <div class="progress-bar-bg" style="height: 8px; background-color: var(--border-color); border-radius: var(--radius-full); overflow: hidden; margin-bottom: 15px;">
+                    <div class="progress-bar-fill" style="height: 100%; background: var(--primary); width: {{ client_profile.profile_completion_percentage }}%;"></div>
+                </div>
+                
+                <p style="color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 15px;">A complete profile helps freelancers understand who they are working with. Complete the remaining steps to build trust:</p>
+                <ul style="display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; font-weight: 600; padding-left: 0; list-style: none; margin: 0;">
+                    {% if not user.profile_picture %}
+                    <li style="color: var(--text-muted); display: flex; align-items: center; gap: 8px;"><i class="bi bi-circle"></i> Add company logo / profile photo</li>
+                    {% endif %}
+                    {% if not client_profile.bio %}
+                    <li style="color: var(--text-muted); display: flex; align-items: center; gap: 8px;"><i class="bi bi-circle"></i> Add company description / bio</li>
+                    {% endif %}
+                    {% if not client_profile.company_website %}
+                    <li style="color: var(--text-muted); display: flex; align-items: center; gap: 8px;"><i class="bi bi-circle"></i> Add company website URL</li>
+                    {% endif %}
+                    {% if not client_profile.preferred_skills.exists %}
+                    <li style="color: var(--text-muted); display: flex; align-items: center; gap: 8px;"><i class="bi bi-circle"></i> Complete hiring preferences and preferred skills</li>
+                    {% endif %}
+                    {% if not client_profile.payment_methods.exists %}
+                    <li style="color: var(--text-muted); display: flex; align-items: center; gap: 8px;"><i class="bi bi-circle"></i> Add payment method</li>
+                    {% endif %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <div class="welcome-header">
+                <div>
+                    <h1>Dashboard</h1>
+                    <p style="color: var(--text-secondary);">Manage your open positions, vet proposals, and fund smart escrows.</p>
+                </div>
+                <a href="#" class="btn btn-primary" data-target-tab="post-project">
+                    <i class="bi bi-plus-circle-fill"></i> Post New Project
+                </a>
+            </div>
+
+            <!-- Quick Metrics -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-glow" style="background: radial-gradient(circle, rgba(16,185,129,0.15) 0%, transparent 70%);"></div>
+                    <div class="stat-label">Active Contracts</div>
+                    <div class="stat-val" id="client-active-contracts-count">{{ active_projects_count }}</div>
+                    <div class="stat-desc">Projects currently active</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-glow" style="background: radial-gradient(circle, rgba(20,168,0,0.15) 0%, transparent 70%);"></div>
+                    <div class="stat-label">Funds In Escrow</div>
+                    <div class="stat-val" id="overview-escrow-balance">₹{{ total_budget|floatformat:2 }}</div>
+                    <div class="stat-desc">Allocated project budgets</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-glow" style="background: radial-gradient(circle, rgba(52,211,153,0.15) 0%, transparent 70%);"></div>
+                    <div class="stat-label">Vetting Queue</div>
+                    <div class="stat-val" id="client-total-proposals-count">{{ total_proposals }}</div>
+                    <div class="stat-desc">Total bids received from freelancers</div>
+                </div>
+            </div>
+
+            <!-- Escrow CTA Card -->
+            <div class="post-cta">
+                <div class="post-cta-glow"></div>
+                <div style="z-index: 1;">
+                    <h4 style="font-weight: 700; color: var(--text-primary); margin-bottom: 6px;">Need to hire top developers faster?</h4>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem; max-width: 600px;">Post your project scope and budget to receive verified proposals from certified freelancers.</p>
+                </div>
+                <button class="btn btn-secondary btn-sm" style="border: 1px solid var(--border-color); z-index: 1;" data-target-tab="post-project"><i class="bi bi-plus-circle"></i> Post A Project</button>
+            </div>
+
+            <!-- Active Postings -->
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div>
+                        <h3 style="margin-bottom: 2px;">My Active Project Postings</h3>
+                        <p style="color: var(--text-muted); font-size: 0.85rem; margin: 0;">Track received bids, milestones, and project statuses</p>
+                    </div>
+                    <a href="#" style="color: var(--primary); font-weight: 600; text-decoration: none; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 4px;" data-target-tab="my-projects">
+                        View All <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+                
+                <div class="overview-projects-list" id="overview-projects-list">
+                    {% if client_projects %}
+                        {% for project in client_projects|slice:":3" %}
+                            <div class="client-posting-card" id="overview-card-{{ project.id }}">
+                                <div class="posting-card-header">
+                                    <div style="flex: 1; min-width: 0;">
+                                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
+                                            <span class="status-badge {% if project.status == 'open' or project.status == 'in_progress' %}active{% else %}closed{% endif %}">
+                                                <span style="width:6px; height:6px; background-color:var(--success); border-radius:50%;"></span> {{ project.get_status_display }}
+                                            </span>
+                                            <span class="posting-ref">Ref: #prj-{{ project.id }}</span>
+                                        </div>
+                                        <h4 class="posting-title">{{ project.title }}</h4>
+                                    </div>
+                                    <div class="posting-budget-block">
+                                        <div class="posting-budget-label">Escrow Budget</div>
+                                        <div class="posting-budget-val">₹{{ project.budget|floatformat:2 }}</div>
+                                    </div>
+                                </div>
+
+                                <div class="job-meta" style="margin-top: 8px;">
+                                    <span><i class="bi bi-clock"></i> {{ project.duration|default:"Flexible" }}</span>
+                                    <span><i class="bi bi-cash-stack"></i> {{ project.payment_model }}</span>
+                                    <span><i class="bi bi-layers"></i> {{ project.milestones.count }} Milestone{{ project.milestones.count|pluralize }}</span>
+                                    <span><i class="bi bi-calendar-check"></i> {{ project.created_at|timesince }} ago</span>
+                                </div>
+
+                                {% if project.description %}
+                                    <div class="job-desc-wrapper">
+                                        <p class="job-desc-short">{{ project.description|truncatewords:20 }}</p>
+                                        {% if project.description|wordcount > 20 %}
+                                            <p class="job-desc-full" style="display: none;">{{ project.description }}</p>
+                                            <button type="button" class="btn-view-more" onclick="toggleJobOverview(this)">
+                                                <span class="btn-view-more-text">View more</span> <i class="bi bi-chevron-down"></i>
+                                            </button>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+
+                                <div class="posting-card-footer">
+                                    <div class="tag-container">
+                                        {% for skill in project.skills_list %}
+                                            <span class="project-tag">{{ skill }}</span>
+                                        {% empty %}
+                                            <span class="project-tag">{{ project.category }}</span>
+                                        {% endfor %}
+                                    </div>
+                                    <div class="posting-action-btn">
+                                        <button class="btn btn-primary btn-sm" onclick="openProjectProposalsModal({{ project.id }}, '{{ project.title|escapejs }}')">
+                                            <i class="bi bi-people-fill"></i> View Proposals ({{ project.proposals.count }})
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div style="text-align:center; padding: 40px 20px; color: var(--text-secondary);" id="overview-no-projects-row">
+                            <i class="bi bi-folder-plus" style="font-size: 2.4rem; color: var(--text-muted); display: block; margin-bottom: 10px;"></i>
+                            <h4 style="color: var(--text-primary); margin-bottom: 6px;">No Project Postings Yet</h4>
+                            <p style="font-size: 0.88rem; margin-bottom: 16px;">Post your first gig to receive verified proposals from certified freelancers.</p>
+                            <button class="btn btn-primary btn-sm" data-target-tab="post-project">
+                                <i class="bi bi-plus-circle-fill"></i> Post A Project
+                            </button>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- ==============================================
+             2. POST A PROJECT PANEL
+             ============================================== -->
+        <div id="post-project" class="tab-panel">
+            <div class="welcome-header">
+                <div>
+                    <h1>Post a New Project</h1>
+                    <p style="color: var(--text-secondary);">Describe your requirements, build milestones, and publish your gig for freelancers worldwide.</p>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <!-- AI Project Generator & PDF Export Feature Box -->
+                <div class="ai-generator-card" style="background: linear-gradient(135deg, rgba(29, 185, 84, 0.09) 0%, rgba(16, 185, 129, 0.04) 100%); border: 1px solid rgba(29, 185, 84, 0.35); border-radius: 12px; padding: 22px; margin-bottom: 26px; position: relative; overflow: hidden;">
+                    <div style="position: absolute; top: -20px; right: -20px; width: 140px; height: 140px; background: radial-gradient(circle, rgba(29, 185, 84, 0.25) 0%, transparent 70%); pointer-events: none;"></div>
+                    
+                    <div class="ai-generator-header">
+                        <div class="ai-generator-title-group">
+                            <span style="background: rgba(16, 185, 129, 0.15); color: var(--primary); padding: 5px 12px; border-radius: 99px; font-size: 0.82rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+                                <i class="bi bi-stars"></i> Apex AI Project Architect
+                            </span>
+                            <span class="ai-gemini-pill" style="font-size: 0.65rem;">Gemini</span>
+                        </div>
+                        <span class="ai-generator-subtitle"><i class="bi bi-magic" style="color: var(--primary);"></i> Enter your rough idea &bull; AI generates full spec &amp; downloadable PDF</span>
+                    </div>
+
+                    <div class="ai-generator-input-wrapper">
+                        <textarea id="ai-project-prompt-input" class="form-control-glass ai-generator-textarea" rows="2" placeholder="Describe your rough project idea (e.g. 'Build a decentralized NFT staking platform with daily APY rewards, smart contract audit, and React frontend, budget ~₹4500')..."></textarea>
+                        <div class="ai-generator-btn-group">
+                            <button type="button" id="btn-ai-generate-project" class="btn btn-primary" onclick="generateProjectWithAI();">
+                                <i class="bi bi-magic"></i> Auto-Generate Spec
+                            </button>
+                            <button type="button" id="btn-download-project-pdf" class="btn btn-secondary btn-sm" onclick="exportProjectPDF();">
+                                <i class="bi bi-file-earmark-pdf-fill"></i> Export Spec as PDF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="project-posting-form" onsubmit="event.preventDefault(); handlePostProject(event);">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label class="form-label">Project Title <span style="color:var(--danger);">*</span></label>
+                        <input type="text" id="project-title" name="title" class="form-control-glass" placeholder="e.g. Build Web3 NFT Marketplace with dynamic royalties" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Category</label>
+                            <div class="custom-dropdown" id="category-custom-dropdown">
+                                <div class="dropdown-trigger">
+                                    <span class="selected-option" data-value="Web Development">Web Development</span>
+                                    <i class="bi bi-chevron-down dropdown-arrow"></i>
+                                </div>
+                                <div class="dropdown-options">
+                                    <div class="dropdown-option" data-value="Blockchain & Smart Contracts">Blockchain & Smart Contracts</div>
+                                    <div class="dropdown-option" data-value="AI & Machine Learning">AI & Machine Learning</div>
+                                    <div class="dropdown-option active" data-value="Web Development">Web Development</div>
+                                    <div class="dropdown-option" data-value="Mobile Applications">Mobile Applications</div>
+                                    <div class="dropdown-option" data-value="Design & UI/UX">Design & UI/UX</div>
+                                    <div class="dropdown-option" data-value="Other">Other</div>
+                                </div>
+                            </div>
+                            <select id="project-category" name="category" style="display: none;">
+                                <option value="Blockchain & Smart Contracts">Blockchain & Smart Contracts</option>
+                                <option value="AI & Machine Learning">AI & Machine Learning</option>
+                                <option value="Web Development" selected>Web Development</option>
+                                <option value="Mobile Applications">Mobile Applications</option>
+                                <option value="Design & UI/UX">Design & UI/UX</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Estimated Duration</label>
+                            <div class="custom-dropdown" id="duration-custom-dropdown">
+                                <div class="dropdown-trigger">
+                                    <span class="selected-option" data-value="1 to 3 months">1 to 3 months</span>
+                                    <i class="bi bi-chevron-down dropdown-arrow"></i>
+                                </div>
+                                <div class="dropdown-options">
+                                    <div class="dropdown-option" data-value="Less than 1 month">Less than 1 month</div>
+                                    <div class="dropdown-option active" data-value="1 to 3 months">1 to 3 months</div>
+                                    <div class="dropdown-option" data-value="3 to 6 months">3 to 6 months</div>
+                                    <div class="dropdown-option" data-value="More than 6 months">More than 6 months</div>
+                                </div>
+                            </div>
+                            <select id="project-duration" name="duration" style="display: none;">
+                                <option value="Less than 1 month">Less than 1 month</option>
+                                <option value="1 to 3 months" selected>1 to 3 months</option>
+                                <option value="3 to 6 months">3 to 6 months</option>
+                                <option value="More than 6 months">More than 6 months</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Detailed Project Description <span style="color:var(--danger);">*</span></label>
+                        <textarea id="project-description" name="description" class="form-control-glass" rows="6" placeholder="Explain the project scope, technical stack required, code delivery terms, and deliverables..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Skills Required</label>
+                        <input type="text" id="project-skills" name="skills_required" class="form-control-glass" placeholder="e.g. Solidity, React, Python, FastAPI (comma separated)">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Payment Model</label>
+                            <div class="custom-dropdown" id="payment-model-custom-dropdown">
+                                <div class="dropdown-trigger">
+                                    <span class="selected-option" data-value="Fixed-Price Milestones">Fixed-Price Milestones</span>
+                                    <i class="bi bi-chevron-down dropdown-arrow"></i>
+                                </div>
+                                <div class="dropdown-options">
+                                    <div class="dropdown-option active" data-value="Fixed-Price Milestones">Fixed-Price Milestones</div>
+                                    <div class="dropdown-option" data-value="Hourly Contract">Hourly Contract</div>
+                                </div>
+                            </div>
+                            <select id="project-payment-model" name="payment_model" style="display: none;">
+                                <option value="Fixed-Price Milestones" selected>Fixed-Price Milestones</option>
+                                <option value="Hourly Contract">Hourly Contract</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Total Budget (₹ INR) <span style="color:var(--danger);">*</span></label>
+                            <input type="number" id="project-budget" name="budget" class="form-control-glass" placeholder="e.g. 5000" min="1" step="any" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 15px; margin-bottom: 25px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <label class="form-label" style="margin: 0;">Project Milestones (Optional)</label>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="addMilestoneRow();" style="padding: 4px 12px; font-size: 0.8rem;">+ Add Milestone</button>
+                        </div>
+                        <div id="milestones-container">
+                            <div class="milestone-builder-item">
+                                <input type="text" class="form-control-glass milestone-title-input" placeholder="Milestone 1: Core development & setup" value="Milestone 1: Core development & setup">
+                                <input type="number" class="form-control-glass milestone-amount-input" placeholder="Amount (₹)" value="1000" min="0">
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="this.parentElement.remove();" style="padding: 10px 14px;"><i class="bi bi-trash-fill text-danger"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                        <button type="button" class="btn btn-secondary" onclick="resetPostProjectForm();">Cancel</button>
+                        <button type="submit" id="btn-post-project-submit" class="btn btn-primary"><i class="bi bi-send-fill"></i> Post Project</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ==============================================
+             3. MY PROJECTS PANEL
+             ============================================== -->
+        <div id="my-projects" class="tab-panel">
+            <div class="welcome-header">
+                <div>
+                    <h1>My Project Postings</h1>
+                    <p style="color: var(--text-secondary);">Oversee active developments, check received proposals, and review submitted bids.</p>
+                </div>
+            </div>
+
+            <!-- Projects Grid List -->
+            <div style="display: flex; flex-direction: column; gap: 20px;" id="projects-list-wrapper">
+                {% if client_projects %}
+                    {% for project in client_projects %}
+                        <div class="panel-card" style="padding: 24px;" id="project-card-{{ project.id }}">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
+                                <div>
+                                    <span class="status-badge {% if project.status == 'open' or project.status == 'in_progress' %}active{% else %}closed{% endif %}" style="margin-bottom: 10px;">
+                                        <span style="width:6px; height:6px; background-color:var(--success); border-radius:50%;"></span> {{ project.get_status_display }}
+                                    </span>
+                                    <h3 style="font-size: 1.35rem; font-weight: 700; margin-bottom: 8px;">{{ project.title }}</h3>
+                                    <div class="job-desc-wrapper">
+                                        <p class="job-desc-short">{{ project.description|truncatewords:25 }}</p>
+                                        {% if project.description|wordcount > 25 %}
+                                            <p class="job-desc-full" style="display: none;">{{ project.description }}</p>
+                                            <button type="button" class="btn-view-more" onclick="toggleJobOverview(this)">
+                                                <span class="btn-view-more-text">View more</span> <i class="bi bi-chevron-down"></i>
+                                            </button>
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        {% for skill in project.skills_list %}
+                                            <span class="project-tag">{{ skill }}</span>
+                                        {% empty %}
+                                            <span class="project-tag">{{ project.category }}</span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <div style="text-align: right; min-width: 150px;">
+                                    <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Escrow Budget</div>
+                                    <div style="font-size: 1.6rem; font-weight: 800; color: var(--secondary);">₹{{ project.budget|floatformat:2 }}</div>
+                                    <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px;">Ref: #prj-{{ project.id }} &bull; {{ project.created_at|date:"M d, Y" }}</div>
+                                </div>
+                            </div>
+
+                            <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                                <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                                    <span><i class="bi bi-clock"></i> Duration: {{ project.duration }}</span>
+                                    <span style="margin-left: 15px;"><i class="bi bi-cash-stack"></i> Model: {{ project.payment_model }}</span>
+                                    <span style="margin-left: 15px;"><i class="bi bi-layers"></i> {{ project.milestones.count }} Milestone{{ project.milestones.count|pluralize }}</span>
+                                </div>
+                                <div>
+                                    <button class="btn btn-primary btn-sm" onclick="openProjectProposalsModal({{ project.id }}, '{{ project.title|escapejs }}')">
+                                        <i class="bi bi-people-fill"></i> View Received Proposals ({{ project.proposals.count }})
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="panel-card" style="text-align:center; padding: 40px;" id="no-projects-placeholder">
+                        <i class="bi bi-folder-plus" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 15px; display:inline-block;"></i>
+                        <h3>No Projects Posted Yet</h3>
+                        <p style="color: var(--text-secondary); margin-bottom: 20px;">Post your first project requirements to start receiving bids from top freelancers.</p>
+                        <button class="btn btn-primary" onclick="document.querySelector('.sidebar-link[data-tab=\'post-project\']').click();">
+                            <i class="bi bi-plus-circle-fill"></i> Post a Project
+                        </button>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- ==============================================
+             4. MESSAGES / CHAT PANEL
+             ============================================== -->
+        <div id="messages" class="tab-panel">
+            <div class="welcome-header">
+                <div>
+                    <h1>Collaborative Workspace Chat</h1>
+                    <p style="color: var(--text-secondary);">Engage with your engineers. Code pushes, security reviews, and updates flow directly inside the feed.</p>
+                </div>
+            </div>
+
+            <!-- Chat Interface Block -->
+            <div class="chat-interface">
+                
+                <!-- Contacts column -->
+                <div class="chat-sidebar">
+                    <div class="chat-search-bar">
+                        <input type="text" id="chat-contact-search" class="form-control-glass" style="padding: 12px 18px; font-size: 0.85rem;" placeholder="Search contacts..." oninput="filterChatContacts(this.value)">
+                    </div>
+                    <div class="chat-list" id="chat-contacts-list">
+                        {% for contact in contacts %}
+                        <div class="chat-item {% if forloop.first %}active{% endif %}" 
+                             id="contact-item-{{ contact.user.id }}"
+                             data-contact-id="{{ contact.user.id }}"
+                             data-contact-username="{{ contact.user.username }}"
+                             data-contact-name="{{ contact.user.first_name }} {{ contact.user.last_name }}"
+                             data-contact-initials="{{ contact.initials }}"
+                             onclick="selectContact({{ contact.user.id }})">
+                            <div class="chat-avatar">{{ contact.initials }}</div>
+                            <div class="chat-details">
+                                <div class="chat-name-row">
+                                    <span class="chat-name">{% if contact.user.first_name %}{{ contact.user.first_name }} {{ contact.user.last_name }}{% else %}{{ contact.user.username }}{% endif %}</span>
+                                    <span class="chat-time" id="contact-time-{{ contact.user.id }}">{{ contact.last_time }}</span>
+                                </div>
+                                <div class="chat-message-preview" id="contact-preview-{{ contact.user.id }}">{{ contact.last_message }}</div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div style="padding: 20px; text-align: center; color: var(--text-secondary); font-size: 0.9rem;">
+                            No contacts available.
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Chat window column -->
+                <div class="chat-window">
+                    <div class="chat-window-header">
+                        <button class="chat-back-btn" onclick="toggleMobileChatList()">
+                            <i class="bi bi-chevron-left"></i> Back
+                        </button>
+                        <div class="chat-active-user">
+                            <div class="chat-avatar" id="chat-header-avatar">AR</div>
+                            <div>
+                                <div class="chat-name" id="chat-header-name">Alex Rivera</div>
+                                <div style="font-size: 0.75rem; color: var(--success); display: flex; align-items: center; gap: 4px;">
+                                    <span style="width: 6px; height: 6px; background-color: var(--success); border-radius: 50%; display: inline-block;"></span> Active Now
+                                </div>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 8px; align-items: center;">
+                            <button class="btn btn-primary btn-sm schedule-meeting-btn" onclick="openScheduleMeetingModal('now')" style="display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; background: linear-gradient(135deg, var(--primary), #004b44);">
+                                <i class="bi bi-lightning-charge-fill" style="color: #ffd54f;"></i> Meet Right Now
+                            </button>
+                            <button class="btn btn-secondary btn-sm" onclick="openScheduleMeetingModal('later')" style="border: 1px solid var(--border-color); padding: 10px 16px; display: inline-flex; align-items: center; gap: 6px;">
+                                <i class="bi bi-calendar-event"></i> Schedule Later
+                            </button>
+                            <button class="btn btn-secondary btn-sm" style="border: 1px solid var(--border-color); padding: 10px 18px;" data-target-tab="escrow-financials">Fund Escrow</button>
+                        </div>
+                    </div>
+
+                    <!-- Conversation bubble feed -->
+                    <div class="chat-window-messages" id="chat-bubble-feed">
+                        <!-- Message 1 -->
+                        <div class="chat-bubble-container incoming">
+                            <div class="chat-bubble">
+                                Hi, can you confirm if the unit tests cover the flash loan attack scenario?
+                            </div>
+                            <span class="chat-msg-time">Client at 9:30 AM</span>
+                        </div>
+
+                        <!-- Message 2 -->
+                        <div class="chat-bubble-container outgoing">
+                            <div class="chat-bubble">
+                                Yes, I wrote 4 specific test cases in Hardhat to simulate price manipulation and flash loan cycles. They are all passing locally.
+                            </div>
+                            <span class="chat-msg-time">Alex at 9:34 AM</span>
+                        </div>
+
+                        <!-- Message 3 -->
+                        <div class="chat-bubble-container outgoing">
+                            <div class="chat-bubble">
+                                I've pushed the code to the workspace repo. The AI agent will auto-run the security checks now.
+                            </div>
+                            <span class="chat-msg-time">Alex at 9:35 AM</span>
+                        </div>
+
+                        <!-- AI Audit notification bubble -->
+                        <div class="chat-ai-notification">
+                            <i class="bi bi-robot" style="font-size: 1.1rem; color: var(--secondary);"></i>
+                            <span><strong>ApexLancer AI Agent:</strong> Automated verification complete. Security Audit: <strong>98/100</strong>. Hardhat Coverage: <strong>100%</strong>. Code is ready for milestone release.</span>
+                        </div>
+                    </div>
+
+                    <!-- Chat input section -->
+                    <div class="chat-input-row">
+                        <button class="btn btn-secondary" onclick="triggerAttachmentUpload();" title="Attach file" style="border: none; padding: 10px; background: none; color: var(--text-secondary);"><i class="bi bi-paperclip" style="font-size: 1.25rem;"></i></button>
+                        <button class="btn btn-secondary" onclick="openScheduleMeetingModal('now');" title="Start Meeting Right Now" style="border: none; padding: 10px; background: none; color: #ffd54f;"><i class="bi bi-lightning-charge-fill" style="font-size: 1.25rem;"></i></button>
+                        <button class="btn btn-secondary" onclick="openScheduleMeetingModal('later');" title="Schedule Meeting" style="border: none; padding: 10px; background: none; color: var(--primary);"><i class="bi bi-camera-video" style="font-size: 1.25rem;"></i></button>
+                        <input type="file" id="chat-file-input" style="display: none;" onchange="handleAttachmentUpload(this);">
+                        <input type="text" class="form-control-glass" style="flex: 1;" placeholder="Write your message here..." id="chat-text-input" onkeypress="if(event.key === 'Enter') sendChatMessage();">
+                        <button class="btn btn-primary" style="padding: 12px 24px;" onclick="sendChatMessage()"><i class="bi bi-send-fill"></i> Send</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Schedule Meeting Modal -->
+        <div class="schedule-modal-backdrop" id="schedule-meeting-modal" onclick="if(event.target === this) closeScheduleMeetingModal()">
+            <div class="schedule-modal-dialog">
+                <div class="schedule-modal-header">
+                    <h3 class="schedule-modal-title">
+                        <i class="bi bi-camera-video-fill" style="color: var(--primary);"></i> <span id="meet-modal-title-text">Start Video Meeting</span>
+                    </h3>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="closeScheduleMeetingModal()" style="border: none; background: none; font-size: 1.2rem; color: var(--text-secondary);">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+                <div class="schedule-modal-body">
+                    <!-- Right Now vs Schedule Later Toggle -->
+                    <div style="display: flex; gap: 6px; background: rgba(0,0,0,0.3); padding: 4px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                        <button type="button" class="btn btn-sm" id="timing-mode-now-btn" onclick="setMeetingTimingMode('now')" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--primary); color: #131313; font-weight: 700;">
+                            <i class="bi bi-lightning-charge-fill" style="color: #ffd54f;"></i> Right Now
+                        </button>
+                        <button type="button" class="btn btn-sm" id="timing-mode-later-btn" onclick="setMeetingTimingMode('later')" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; background: transparent; color: var(--text-secondary); font-weight: 600;">
+                            <i class="bi bi-calendar-event"></i> Schedule Later
+                        </button>
+                    </div>
+
+                    <!-- Right Now Banner -->
+                    <div id="meet-instant-banner" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: rgba(29, 185, 84, 0.1); border: 1px solid rgba(29, 185, 84, 0.25); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.85rem;">
+                        <i class="bi bi-broadcast" style="color: var(--primary); font-size: 1.2rem;"></i>
+                        <span><strong>Instant Start:</strong> Room will open immediately for you, and a join card will appear in chat for the other participant.</span>
+                    </div>
+
+                    <div>
+                        <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; display: block;">Meeting Title *</label>
+                        <input type="text" id="meet-title-input" class="form-control-glass" style="width: 100%;" placeholder="e.g. Project Discussion" value="Project Discussion">
+                    </div>
+
+                    <div>
+                        <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; display: block;">Project *</label>
+                        <select id="meet-project-select" class="form-control-glass" style="width: 100%;">
+                            <option value="">Loading projects...</option>
+                        </select>
+                    </div>
+
+                    <div id="meet-datetime-row" style="display: none; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div>
+                            <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; display: block;">Date *</label>
+                            <input type="date" id="meet-date-input" class="form-control-glass" style="width: 100%;">
+                        </div>
+                        <div>
+                            <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; display: block;">Start Time *</label>
+                            <input type="time" id="meet-time-input" class="form-control-glass" style="width: 100%;">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; display: block;">Duration</label>
+                        <select id="meet-duration-select" class="form-control-glass" style="width: 100%;">
+                            <option value="15">15 minutes</option>
+                            <option value="30" selected>30 minutes</option>
+                            <option value="45">45 minutes</option>
+                            <option value="60">1 hour (60 mins)</option>
+                            <option value="90">1.5 hours (90 mins)</option>
+                        </select>
+                    </div>
+                    
+                    <div id="meet-error-alert" style="display: none; padding: 10px 14px; background: rgba(255,82,82,0.15); border: 1px solid rgba(255,82,82,0.3); border-radius: var(--radius-sm); color: #ff5252; font-size: 0.85rem;"></div>
+                </div>
+                <div class="schedule-modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeScheduleMeetingModal()">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="btn-submit-meeting" onclick="submitScheduleMeeting()">
+                        <i class="bi bi-lightning-charge-fill"></i> <span id="btn-submit-meeting-text">Start Meeting Now</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==============================================
+             5. ESCROW FINANCIALS PANEL
+             ============================================== -->
+        <div id="escrow-financials" class="tab-panel">
+            <div class="welcome-header">
+                <div>
+                    <h1>Escrow & Financial Management</h1>
+                    <p style="color: var(--text-secondary);">Add funds, inspect locking histories, and trigger release mechanisms safely.</p>
+                </div>
+            </div>
+
+            <!-- Balance Banner Row -->
+            <div class="wallet-card-grid">
+                
+                <!-- Wallet Status banner -->
+                <div class="smart-wallet-banner">
+                    <div class="smart-wallet-glow"></div>
+                    <div class="smart-wallet-content">
+                        <span class="smart-wallet-label">Smart Contract Wallet Balance</span>
+                        <h2 class="smart-wallet-amount" id="wallet-balance-amount">₹1,500.00</h2>
+                        <span class="smart-wallet-extra"><i class="bi bi-shield-check text-success"></i> Powered by Razorpay Escrow (Test Mode)</span>
+                    </div>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button class="btn btn-primary smart-wallet-deposit-btn" onclick="simulateAddFunds()">
+                            <i class="bi bi-plus-circle-fill"></i> Deposit Funds
+                        </button>
+                        <a href="{% url 'payments:test_checkout' %}" class="btn btn-secondary smart-wallet-deposit-btn" style="border: 1px solid var(--border-color); text-decoration: none;">
+                            <i class="bi bi-credit-card-2-front"></i> Test Checkout Portal
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Summary card -->
+                <div class="panel-card" style="padding: 24px; display: flex; flex-direction: column; justify-content: center; gap: 10px;">
+                    <div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Active Locked Escrow</div>
+                        <div style="font-size: 1.4rem; font-weight: 700; color: var(--secondary);" id="locked-escrow-amount">₹4,250.00</div>
+                    </div>
+                    <div style="border-top: 1px solid var(--border-color); padding-top: 10px;">
+                        <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Total Spending</div>
+                        <div style="font-size: 1.4rem; font-weight: 700; color: var(--text-primary);">₹12,400.00</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Active Escrow Locks -->
+            <div class="panel-card">
+                <div class="panel-header">
+                    <h3>Active Escrow Accounts</h3>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 16px;" id="escrow-contracts-list">
+                    
+                    <!-- Contract item 1 -->
+                    <div class="escrow-item-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                            <div>
+                                <h4 style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">Decentralized Escrow Smart Contract</h4>
+                                <div class="escrow-address">0x71C...3d2a (Polygon Network)</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-size: 1.1rem; font-weight: 800; color: var(--success);">₹1,000.00</div>
+                                <span style="font-size: 0.75rem; color: var(--text-secondary);">1 Milestone Remaining</span>
+                            </div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 12px; margin-top: 6px;">
+                            <span style="font-size: 0.85rem; color: var(--text-secondary);"><i class="bi bi-shield-lock-fill text-secondary"></i> Smart contract verified audit score: 98/100</span>
+                            <button class="btn btn-secondary btn-sm" style="padding: 8px 16px;" onclick="releaseMilestoneDirectly('₹1,000')">Release Final MS</button>
+                        </div>
+                    </div>
+
+                    <!-- Contract item 2 -->
+                    <div class="escrow-item-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                            <div>
+                                <h4 style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">LlamaIndex AI RAG Search Integration</h4>
+                                <div class="escrow-address">0xab9...eef8 (Polygon Network)</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-size: 1.1rem; font-weight: 800; color: var(--success);">₹1,250.00</div>
+                                <span style="font-size: 0.75rem; color: var(--text-secondary);">1 Milestone Remaining</span>
+                            </div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 12px; margin-top: 6px;">
+                            <span style="font-size: 0.85rem; color: var(--text-secondary);"><i class="bi bi-shield-lock-fill text-secondary"></i> Smart contract verified audit score: 95/100</span>
+                            <button class="btn btn-secondary btn-sm" style="padding: 8px 16px;" onclick="releaseMilestoneDirectly('₹1,250')">Release MS</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Transaction ledger -->
+            <div class="panel-card">
+                <div class="panel-header">
+                    <h3>Recent Transactions</h3>
+                    <button class="btn btn-secondary btn-sm" style="border: 1px solid var(--border-color);">Export CSV</button>
+                </div>
+                
+                <div class="project-table-container">
+                    <table class="project-table">
+                        <thead>
+                          <tr>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>Reference</th>
+                            <th>Amount</th>
+                            <th>Receipt</th>
+                          </tr>
+                        </thead>
+                        <tbody id="transaction-ledger-tbody">
+                          <tr>
+                            <td>July 29, 2026</td>
+                            <td>Funded Escrow Account (LlamaIndex AI RAG)</td>
+                            <td>Deposit #dep-3392</td>
+                            <td style="color: var(--danger); font-weight: 600;">-₹1,250.00</td>
+                            <td><a href="#" style="color: var(--secondary); text-decoration: none;"><i class="bi bi-file-earmark-pdf-fill"></i> PDF</a></td>
+                          </tr>
+                          <tr>
+                            <td>July 20, 2026</td>
+                            <td>Released Milestone 2 (Decentralized Escrow)</td>
+                            <td>Release #rel-8812</td>
+                            <td style="color: var(--danger); font-weight: 600;">-₹1,000.00</td>
+                            <td><a href="#" style="color: var(--secondary); text-decoration: none;"><i class="bi bi-file-earmark-pdf-fill"></i> PDF</a></td>
+                          </tr>
+                          <tr>
+                            <td>July 18, 2026</td>
+                            <td>Deposited Funds via Stripe Checkout</td>
+                            <td>Deposit #dep-1102</td>
+                            <td style="color: var(--success); font-weight: 600;">+₹5,000.00</td>
+                            <td><a href="#" style="color: var(--secondary); text-decoration: none;"><i class="bi bi-file-earmark-pdf-fill"></i> PDF</a></td>
+                          </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ==============================================
+             5. FIND TALENT PANEL
+             ============================================== -->
+        <div id="find-talent" class="tab-panel">
+            <div class="welcome-header">
+                <div>
+                    <h1>Find Top Freelancer Talent</h1>
+                    <p style="color: var(--text-secondary);">Browse, filter, and invite certified freelancers to your project scope.</p>
+                </div>
+            </div>
+
+            <!-- Filters Section -->
+            <div class="panel-card" style="margin-bottom: 25px;">
+                <h3 style="margin-bottom: 15px; font-weight: 700; color: var(--text-primary);"><i class="bi bi-filter-circle"></i> Filter Freelancers</h3>
+                <div class="form-row" style="margin-bottom: 15px;">
+                    <div class="form-group">
+                        <label class="form-label">Search Skills</label>
+                        <input type="text" class="form-control-glass" id="talent-filter-skills" placeholder="e.g. React, Python, Solidity" oninput="filterTalentGrid()">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Experience Level</label>
+                        <select id="talent-filter-experience" class="form-control-glass" onchange="filterTalentGrid()" style="background-color: var(--card-bg); color: var(--text-primary); border: 1px solid var(--border-color); width: 100%; box-sizing: border-box; height: 50px;">
+                            <option value="all">All Levels</option>
+                            <option value="entry">Entry Level</option>
+                            <option value="intermediate">Intermediate</option>
+                            <option value="expert">Expert</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Country / Location</label>
+                        <input type="text" class="form-control-glass" id="talent-filter-country" placeholder="e.g. India, United States" oninput="filterTalentGrid()">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Max Hourly Rate (₹ INR/hr)</label>
+                        <input type="number" class="form-control-glass" id="talent-filter-rate" placeholder="e.g. 50" oninput="filterTalentGrid()">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Saved Talent & All Talent Toggle -->
+            <div style="display: flex; gap: 15px; margin-bottom: 20px;">
+                <button class="btn btn-primary" id="btn-show-all-talent" onclick="toggleTalentView('all')" style="border: 1px solid var(--border-color);">All Freelancers</button>
+                <button class="btn btn-secondary" id="btn-show-saved-talent" onclick="toggleTalentView('saved')" style="border: 1px solid var(--border-color);"><i class="bi bi-bookmark-fill" style="margin-right:6px; color: var(--primary);"></i> Saved Talent (<span id="saved-talent-count-badge">0</span>)</button>
+            </div>
+
+            <!-- Freelancer grid -->
+            <div class="overview-projects-list" id="freelancers-cards-grid">
+                {% for fl in freelancer_profiles %}
+                <div class="client-posting-card freelancer-talent-card" 
+                     data-skills="{% for skill in fl.skills.all %}{{ skill.name|lower }}{% if not forloop.last %},{% endif %}{% endfor %}"
+                     data-experience="{{ fl.experience_level }}"
+                     data-rate="{{ fl.hourly_rate|default:0 }}"
+                     data-country="{{ fl.country|default_if_none:''|lower }}"
+                     data-username="{{ fl.user.username }}"
+                     style="padding: 24px; position: relative;">
+                     
+                     <button type="button" class="btn-save-talent" onclick="toggleSaveFreelancer('{{ fl.user.username }}')" style="position: absolute; top: 20px; right: 20px; background: transparent; border: none; font-size: 1.35rem; color: var(--text-muted); cursor: pointer;" title="Save Freelancer">
+                         <i class="bi bi-bookmark" id="save-icon-{{ fl.user.username }}"></i>
+                     </button>
+                     
+                     <div style="display: flex; gap: 20px; align-items: center;">
+                         <div style="width: 64px; height: 64px; border-radius: 50%; overflow: hidden; background-color: var(--bg-tertiary); border: 2px solid var(--border-color); flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                             {% if fl.user.profile_picture %}
+                             <img src="{{ fl.user.profile_picture.url }}" alt="{{ fl.user.username }}" style="width: 100%; height: 100%; object-fit: cover;">
+                             {% else %}
+                             <i class="bi bi-person-fill" style="font-size: 2rem; color: var(--text-muted);"></i>
+                             {% endif %}
+                         </div>
+                         <div>
+                             <h4 style="font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">{{ fl.user.first_name }} {{ fl.user.last_name }}</h4>
+                             <p style="color: var(--text-secondary); font-size: 0.85rem; margin: 0;">@{{ fl.user.username }} | <span style="text-transform: capitalize;">{{ fl.experience_level }}</span></p>
+                         </div>
+                     </div>
+                     
+                     <div style="margin-top: 15px;">
+                         <h5 style="font-size: 0.98rem; font-weight: 700; color: var(--text-primary); margin-bottom: 6px;">{{ fl.title }}</h5>
+                         <p style="color: var(--text-secondary); font-size: 0.88rem; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 2.8em; margin: 0;">{{ fl.bio }}</p>
+                     </div>
+                     
+                     <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 15px;">
+                         {% for skill in fl.skills.all %}
+                         <span style="font-size: 0.75rem; background-color: rgba(29, 185, 84, 0.08); color: var(--primary); padding: 4px 10px; border-radius: var(--radius-full); font-weight: 600;">{{ skill.name }}</span>
+                         {% endfor %}
+                     </div>
+                     
+                     <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                         <div>
+                             <span style="font-size: 0.82rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Hourly Rate</span>
+                             <div style="font-size: 1.2rem; font-weight: 700; color: var(--text-primary);">₹{{ fl.hourly_rate|floatformat:0 }}/hr</div>
+                         </div>
+                         <div style="display: flex; gap: 10px;">
+                             <a href="/accounts/freelancers/{{ fl.user.username }}/" class="btn btn-secondary btn-sm" style="border: 1px solid var(--border-color);">View Profile</a>
+                             {% if fl.connection_status == 'pending' %}
+                                 <button type="button" class="btn btn-secondary btn-sm" id="talent-connect-btn-{{ fl.user.username }}" disabled style="opacity:0.85; cursor:not-allowed;"><i class="bi bi-clock-history"></i> Request Sent</button>
+                             {% elif fl.connection_status == 'accepted' %}
+                                 <button type="button" class="btn btn-primary btn-sm" onclick="openChatWithContact({{ fl.user.id }})"><i class="bi bi-chat-dots-fill"></i> Message</button>
+                             {% elif fl.connection_status == 'declined' %}
+                                 <button type="button" class="btn btn-primary btn-sm" id="talent-connect-btn-{{ fl.user.username }}" onclick="handleDashboardConnect('{{ fl.user.username }}', this, {{ fl.user.id }})"><i class="bi bi-arrow-repeat"></i> Connect Again</button>
+                             {% else %}
+                                 <button type="button" class="btn btn-primary btn-sm" id="talent-connect-btn-{{ fl.user.username }}" onclick="handleDashboardConnect('{{ fl.user.username }}', this, {{ fl.user.id }})"><i class="bi bi-person-plus-fill"></i> Connect</button>
+                             {% endif %}
+                         </div>
+                     </div>
+                </div>
+                {% empty %}
+                <div style="text-align: center; color: var(--text-secondary); padding: 40px;">
+                    No freelancer profiles found in the database.
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- ==============================================
+             6. CLIENT SETTINGS PANEL
+             ============================================== -->
+        <div id="settings" class="tab-panel">
+            <div class="welcome-header">
+                <div>
+                    <h1>Settings</h1>
+                    <p style="color: var(--text-secondary);">Configure company profiles, billing methods, and active safety rules.</p>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <!-- Settings interior navigation -->
+                <nav class="settings-nav">
+                    <button class="settings-tab-btn active" onclick="switchSettingsPanel('profile-settings', this)">Company Info</button>
+                    <button class="settings-tab-btn" onclick="switchSettingsPanel('billing-settings', this)">Billing & Invoices</button>
+                    <button class="settings-tab-btn" onclick="switchSettingsPanel('security-settings', this)">Security & Auth</button>
+                </nav>
+
+                <!-- Settings sub panels wrapper -->
+                <div id="settings-content-area">
+                    
+                    <!-- Company profile settings -->
+                    <div id="profile-settings" class="settings-sub-panel">
+                        <form id="settings-profile-form" onsubmit="event.preventDefault(); saveSettings('profile');">
+                            <div class="form-group">
+                                <label class="form-label">Username</label>
+                                <input type="text" class="form-control-glass" value="{{ user.username }}" disabled style="opacity: 0.6; cursor: not-allowed;">
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Company Name</label>
+                                    <input type="text" class="form-control-glass" value="Apex Labs" id="company-name-input" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Company Website</label>
+                                    <input type="url" class="form-control-glass" value="https://apexlabs.io" id="company-website-input">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">First Name</label>
+                                    <input type="text" class="form-control-glass" value="{{ user.first_name }}">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Last Name</label>
+                                    <input type="text" class="form-control-glass" value="{{ user.last_name }}">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Company Bio / Description</label>
+                                <textarea class="form-control-glass" rows="4">Building next-generation Web3 developer tooling and LLM search agents. Based globally.</textarea>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Location</label>
+                                <input type="text" class="form-control-glass" value="San Francisco, CA" id="company-location-input">
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" style="margin-top: 10px;">Save Profile Changes</button>
+                        </form>
+                    </div>
+
+                    <!-- Billing settings -->
+                    <div id="billing-settings" class="settings-sub-panel" style="display: none;">
+                        <h4 style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 16px;">Saved Payment Methods</h4>
+                        <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border-color); padding: 16px; border-radius: var(--radius-sm); background-color: var(--bg-primary);">
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <i class="bi bi-credit-card-2-front-fill" style="font-size: 1.5rem; color: var(--primary);"></i>
+                                    <div>
+                                        <div style="font-weight: 600; color: var(--text-primary);">Visa ending in 4242</div>
+                                        <div style="font-size: 0.75rem; color: var(--text-muted);">Expiry 12/28 • Default Payment Method</div>
+                                    </div>
+                                </div>
+                                <span style="font-size: 0.75rem; background-color: rgba(16, 185, 129, 0.1); color: var(--primary); padding: 6px 14px; border-radius: var(--radius-full); font-weight: 600;">Active</span>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-secondary" style="border: 1px solid var(--border-color);"><i class="bi bi-plus-circle"></i> Add New Payment Method</button>
+                    </div>
+
+                    <!-- Security settings -->
+                    <div id="security-settings" class="settings-sub-panel" style="display: none;">
+                        <h4 style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 16px;">Access & Safety Rules</h4>
+                        
+                        <div style="display: flex; flex-direction: column; gap: 20px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <div style="font-weight: 600; color: var(--text-primary);">Two-Factor Authentication (2FA)</div>
+                                    <div style="font-size: 0.8rem; color: var(--text-muted);">Require secondary confirmation on deposits and release of milestones.</div>
+                                </div>
+                                <label class="apex-switch" aria-label="Toggle Two-Factor Authentication">
+                                    <input type="checkbox" id="2fa-checkbox" onchange="toggle2FASimulation(this.checked)">
+                                    <span class="apex-switch-slider"></span>
+                                </label>
+                            </div>
+
+                            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 20px;">
+                                <div>
+                                    <div style="font-weight: 600; color: var(--text-primary);">Automated AI Commit Checking</div>
+                                    <div style="font-size: 0.8rem; color: var(--text-muted);">Run static security audits on developers' branch before enabling payouts.</div>
+                                </div>
+                                <label class="apex-switch" aria-label="Toggle Automated AI Commit Checking">
+                                    <input type="checkbox" checked id="ai-commit-checkbox" onchange="toggleCommitCheckSimulation(this.checked)">
+                                    <span class="apex-switch-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<!-- ==============================================
+     CLIENT PROPOSALS VIEWER MODAL
+     ============================================== -->
+<div class="modal-overlay" id="client-proposals-modal-wrapper">
+    <div class="modal-content" style="max-width: 700px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px;">
+            <div>
+                <h3 style="font-size: 1.3rem; font-weight: 700; color: var(--text-primary); margin: 0;" id="client-modal-project-title">Project Proposals</h3>
+                <span style="font-size: 0.8rem; color: var(--text-secondary);" id="client-modal-project-subtitle">Review bids and hire freelancers</span>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="closeProjectProposalsModal()" style="padding: 6px 12px; font-size: 1rem;"><i class="bi bi-x-lg"></i></button>
+        </div>
+
+        <div id="client-proposals-list-container" style="display: flex; flex-direction: column; gap: 15px;">
+            <div style="text-align: center; padding: 30px; color: var(--text-secondary);">Loading proposals...</div>
+        </div>
+    </div>
+</div>
+
+{% include 'includes/ai_assistant_widget.html' with user_role='client' %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    function initCustomDropdowns() {
+        const allDropdowns = document.querySelectorAll(".custom-dropdown");
+        allDropdowns.forEach(dropdown => {
+            const trigger = dropdown.querySelector(".dropdown-trigger");
+            const selectedText = dropdown.querySelector(".selected-option");
+            const options = dropdown.querySelectorAll(".dropdown-option");
+            const parentFormGroup = dropdown.closest(".form-group") || dropdown.parentElement;
+            const hiddenSelect = parentFormGroup ? parentFormGroup.querySelector("select") : null;
+
+            // Toggle open/close
+            if (trigger && !trigger.dataset.initialized) {
+                trigger.dataset.initialized = "true";
+                trigger.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    // Close any other open dropdowns
+                    allDropdowns.forEach(d => {
+                        if (d !== dropdown) d.classList.remove("open");
+                    });
+                    dropdown.classList.toggle("open");
+                });
+            }
+
+            // Option click handling
+            options.forEach(option => {
+                if (!option.dataset.initialized) {
+                    option.dataset.initialized = "true";
+                    option.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        const val = option.dataset.value;
+                        const txt = option.textContent.trim();
+
+                        if (selectedText) {
+                            selectedText.textContent = txt;
+                            selectedText.dataset.value = val;
+                        }
+
+                        options.forEach(opt => opt.classList.remove("active"));
+                        option.classList.add("active");
+
+                        if (hiddenSelect) {
+                            hiddenSelect.value = val;
+                            hiddenSelect.dispatchEvent(new Event('change'));
+                        }
+
+                        dropdown.classList.remove("open");
+                    });
+                }
+            });
+        });
+
+        // Global document click to close any open dropdowns
+        document.addEventListener("click", () => {
+            allDropdowns.forEach(d => d.classList.remove("open"));
+        });
+    }
+
+    function toggleJobOverview(btn) {
+        const wrapper = btn.closest('.job-desc-wrapper');
+        if (!wrapper) return;
+        const shortEl = wrapper.querySelector('.job-desc-short');
+        const fullEl = wrapper.querySelector('.job-desc-full');
+        const textSpan = btn.querySelector('.btn-view-more-text');
+        const icon = btn.querySelector('i');
+
+        if (!fullEl) return;
+
+        if (fullEl.style.display === 'none' || !fullEl.style.display) {
+            shortEl.style.display = 'none';
+            fullEl.style.display = 'block';
+            if (textSpan) textSpan.textContent = 'View less';
+            if (icon) icon.className = 'bi bi-chevron-up';
+        } else {
+            shortEl.style.display = 'block';
+            fullEl.style.display = 'none';
+            if (textSpan) textSpan.textContent = 'View more';
+            if (icon) icon.className = 'bi bi-chevron-down';
+        }
+    }
+
+    function resetPostProjectForm() {
+        const form = document.getElementById('project-posting-form');
+        if (form) form.reset();
+
+        // Reset Category dropdown
+        const catDropdown = document.getElementById('category-custom-dropdown');
+        if (catDropdown) {
+            const sel = catDropdown.querySelector('.selected-option');
+            if (sel) {
+                sel.textContent = 'Web Development';
+                sel.dataset.value = 'Web Development';
+            }
+            catDropdown.querySelectorAll('.dropdown-option').forEach(opt => {
+                opt.classList.toggle('active', opt.dataset.value === 'Web Development');
+            });
+            const hidSelect = document.getElementById('project-category');
+            if (hidSelect) hidSelect.value = 'Web Development';
+        }
+
+        // Reset Duration dropdown
+        const durDropdown = document.getElementById('duration-custom-dropdown');
+        if (durDropdown) {
+            const sel = durDropdown.querySelector('.selected-option');
+            if (sel) {
+                sel.textContent = '1 to 3 months';
+                sel.dataset.value = '1 to 3 months';
+            }
+            durDropdown.querySelectorAll('.dropdown-option').forEach(opt => {
+                opt.classList.toggle('active', opt.dataset.value === '1 to 3 months');
+            });
+            const hidSelect = document.getElementById('project-duration');
+            if (hidSelect) hidSelect.value = '1 to 3 months';
+        }
+
+        // Reset Payment Model dropdown
+        const payDropdown = document.getElementById('payment-model-custom-dropdown');
+        if (payDropdown) {
+            const sel = payDropdown.querySelector('.selected-option');
+            if (sel) {
+                sel.textContent = 'Fixed-Price Milestones';
+                sel.dataset.value = 'Fixed-Price Milestones';
+            }
+            payDropdown.querySelectorAll('.dropdown-option').forEach(opt => {
+                opt.classList.toggle('active', opt.dataset.value === 'Fixed-Price Milestones');
+            });
+            const hidSelect = document.getElementById('project-payment-model');
+            if (hidSelect) hidSelect.value = 'Fixed-Price Milestones';
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        initCustomDropdowns();
+
+        // Sidebar tab switching
+        const sidebarLinks = document.querySelectorAll(".sidebar-link");
+        const tabPanels = document.querySelectorAll(".tab-panel");
+        
+        sidebarLinks.forEach(link => {
+            link.addEventListener("click", function(e) {
+                e.preventDefault();
+                const targetTab = this.getAttribute("data-tab");
+                if (!targetTab) return;
+                
+                // Switch sidebar states
+                sidebarLinks.forEach(l => l.classList.remove("active"));
+                tabPanels.forEach(p => p.classList.remove("active"));
+                
+                this.classList.add("active");
+                const activePanel = document.getElementById(targetTab);
+                if (activePanel) {
+                    activePanel.classList.add("active");
+                }
+
+                // Sync header nav-link active state if available
+                document.querySelectorAll(".nav-link[data-nav-tab]").forEach(nl => {
+                    if (nl.getAttribute("data-nav-tab") === targetTab) {
+                        nl.classList.add("active");
+                    } else {
+                        nl.classList.remove("active");
+                    }
+                });
+
+                // Auto scroll tab into view on small screen horizontal menu
+                this.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+
+                if (window.location.hash !== '#' + targetTab) {
+                    history.replaceState(null, null, '#' + targetTab);
+                }
+            });
+        });
+
+        // Setup delegation links targeting specific tabs (e.g. CTA buttons)
+        const quickTargetLinks = document.querySelectorAll("[data-target-tab]");
+        quickTargetLinks.forEach(link => {
+            link.addEventListener("click", function(e) {
+                e.preventDefault();
+                const targetTab = this.getAttribute("data-target-tab");
+                if (!targetTab) return;
+                
+                const matchedSidebarLink = document.querySelector(`.sidebar-link[data-tab="${targetTab}"]`);
+                if (matchedSidebarLink) {
+                    matchedSidebarLink.click();
+                }
+            });
+        });
+
+        // Handle URL hash on load (e.g. #messages, #settings, #post-project)
+        function checkHashTab() {
+            if (window.location.hash) {
+                const targetTab = window.location.hash.substring(1);
+                const matchedSidebarLink = document.querySelector(`.sidebar-link[data-tab="${targetTab}"]`);
+                if (matchedSidebarLink) {
+                    matchedSidebarLink.click();
+                }
+            }
+        }
+        checkHashTab();
+        window.addEventListener('hashchange', checkHashTab);
+
+        // Also connect header nav-links directly
+        document.querySelectorAll('.nav-link[data-nav-tab]').forEach(navLink => {
+            navLink.addEventListener('click', function(e) {
+                const tab = this.getAttribute('data-nav-tab');
+                const matchedSidebarLink = document.querySelector(`.sidebar-link[data-tab="${tab}"]`);
+                if (matchedSidebarLink) {
+                    e.preventDefault();
+                    matchedSidebarLink.click();
+                    const navMenu = document.querySelector(".nav-menu");
+                    if (navMenu && navMenu.classList.contains("active")) {
+                        navMenu.classList.remove("active");
+                        const mobileToggle = document.querySelector(".mobile-toggle");
+                        if (mobileToggle) mobileToggle.innerHTML = '<i class="bi bi-list"></i>';
+                    }
+                }
+            });
+        });
+    });
+
+    // Apex AI Project Architect Generator
+    async function generateProjectWithAI() {
+        const promptInput = document.getElementById('ai-project-prompt-input');
+        const roughIdea = promptInput ? promptInput.value.trim() : '';
+        const titleField = document.getElementById('project-title');
+        const descField = document.getElementById('project-description');
+
+        const userPrompt = roughIdea || (titleField ? titleField.value.trim() : '') || (descField ? descField.value.trim() : '');
+
+        if (!userPrompt) {
+            showApexToast("Please enter a rough project idea or keywords into the AI Architect box.", "warning", "Input Required");
+            if (promptInput) promptInput.focus();
+            return;
+        }
+
+        const btn = document.getElementById('btn-ai-generate-project');
+        const origHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="bi bi-arrow-repeat spin"></i> Architecting with Gemini...';
+
+        try {
+            const csrftoken = getCookie('csrftoken') || document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+            const resp = await fetch('/chatbot/api/generate-project/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({ prompt: userPrompt })
+            });
+
+            const data = await resp.json();
+
+            if (resp.ok && data.status === 'success') {
+                const spec = data.spec;
+
+                // 1. Set Title
+                if (spec.title && titleField) titleField.value = spec.title;
+
+                // 2. Set Description
+                if (spec.description && descField) descField.value = spec.description;
+
+                // 3. Set Skills
+                const skillsField = document.getElementById('project-skills');
+                if (spec.skills_required && skillsField) skillsField.value = spec.skills_required;
+
+                // 4. Set Budget
+                const budgetField = document.getElementById('project-budget');
+                if (spec.budget && budgetField) budgetField.value = spec.budget;
+
+                // 5. Update Category Custom Dropdown
+                if (spec.category) {
+                    const catDropdown = document.getElementById('category-custom-dropdown');
+                    if (catDropdown) {
+                        const sel = catDropdown.querySelector('.selected-option');
+                        if (sel) {
+                            sel.textContent = spec.category;
+                            sel.dataset.value = spec.category;
+                        }
+                        catDropdown.querySelectorAll('.dropdown-option').forEach(opt => {
+                            opt.classList.toggle('active', opt.dataset.value === spec.category);
+                        });
+                        const hidSelect = document.getElementById('project-category');
+                        if (hidSelect) hidSelect.value = spec.category;
+                    }
+                }
+
+                // 6. Update Duration Custom Dropdown
+                if (spec.duration) {
+                    const durDropdown = document.getElementById('duration-custom-dropdown');
+                    if (durDropdown) {
+                        const sel = durDropdown.querySelector('.selected-option');
+                        if (sel) {
+                            sel.textContent = spec.duration;
+                            sel.dataset.value = spec.duration;
+                        }
+                        durDropdown.querySelectorAll('.dropdown-option').forEach(opt => {
+                            opt.classList.toggle('active', opt.dataset.value === spec.duration);
+                        });
+                        const hidSelect = document.getElementById('project-duration');
+                        if (hidSelect) hidSelect.value = spec.duration;
+                    }
+                }
+
+                // 7. Update Payment Model
+                if (spec.payment_model) {
+                    const payDropdown = document.getElementById('payment-model-custom-dropdown');
+                    if (payDropdown) {
+                        const sel = payDropdown.querySelector('.selected-option');
+                        if (sel) {
+                            sel.textContent = spec.payment_model;
+                            sel.dataset.value = spec.payment_model;
+                        }
+                        payDropdown.querySelectorAll('.dropdown-option').forEach(opt => {
+                            opt.classList.toggle('active', opt.dataset.value === spec.payment_model);
+                        });
+                        const hidSelect = document.getElementById('project-payment-model');
+                        if (hidSelect) hidSelect.value = spec.payment_model;
+                    }
+                }
+
+                // 8. Populate Milestones
+                if (spec.milestones && Array.isArray(spec.milestones) && spec.milestones.length > 0) {
+                    const container = document.getElementById('milestones-container');
+                    if (container) {
+                        container.innerHTML = '';
+                        spec.milestones.forEach((m, idx) => {
+                            const newRow = document.createElement('div');
+                            newRow.className = 'milestone-builder-item';
+                            newRow.innerHTML = `
+                                <input type="text" class="form-control-glass milestone-title-input" placeholder="Milestone ${idx+1}: Describe deliverable..." value="${(m.title || '').replace(/"/g, '&quot;')}" required>
+                                <input type="number" class="form-control-glass milestone-amount-input" placeholder="Amount (₹)" value="${m.amount || ''}" required>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="this.parentElement.remove();" style="padding: 12px 16px;"><i class="bi bi-trash-fill text-danger"></i></button>
+                            `;
+                            container.appendChild(newRow);
+                        });
+                    }
+                }
+
+                // Scroll slightly to let client see filled fields
+                titleField?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+                showApexToast("Apex AI has drafted your complete project specification, milestones, and budget.", "success", "✨ Spec Architected");
+            } else {
+                showApexToast(data.message || "Failed to generate project specification.", "error", "Generation Notice");
+            }
+        } catch (err) {
+            console.error('AI Generate error:', err);
+            showApexToast("An error occurred while communicating with Gemini AI.", "error", "Connection Error");
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = origHtml;
+        }
+    }
+
+    // Export Project Specification as PDF
+    async function exportProjectPDF() {
+        const title = document.getElementById('project-title')?.value.trim() || 'ApexLancer Project Brief';
+        const category = document.getElementById('project-category')?.value || 'Web Development';
+        const duration = document.getElementById('project-duration')?.value || '1 to 3 months';
+        const description = document.getElementById('project-description')?.value.trim() || document.getElementById('ai-project-prompt-input')?.value.trim() || 'Comprehensive project scope to be delivered per agreed milestones.';
+        const skills_required = document.getElementById('project-skills')?.value.trim() || 'Full-Stack Development';
+        const payment_model = document.getElementById('project-payment-model')?.value || 'Fixed-Price Milestones';
+        const budget = document.getElementById('project-budget')?.value || '5000';
+
+        const milestoneItems = document.querySelectorAll('#milestones-container .milestone-builder-item');
+        const milestones = [];
+        milestoneItems.forEach(item => {
+            const titleInput = item.querySelector('.milestone-title-input') || item.querySelector('input[type="text"]');
+            const amountInput = item.querySelector('.milestone-amount-input') || item.querySelector('input[type="number"]');
+            if (titleInput && titleInput.value.trim()) {
+                milestones.push({
+                    title: titleInput.value.trim(),
+                    amount: parseFloat(amountInput ? amountInput.value : 0) || 0
+                });
+            }
+        });
+
+        const btn = document.getElementById('btn-download-project-pdf');
+        const origHtml = btn ? btn.innerHTML : '';
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<i class="bi bi-arrow-repeat spin"></i> Generating PDF...';
+        }
+
+        try {
+            const csrftoken = getCookie('csrftoken') || document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+            const resp = await fetch('/chatbot/api/export-pdf/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({
+                    title: title,
+                    category: category,
+                    duration: duration,
+                    description: description,
+                    skills_required: skills_required,
+                    payment_model: payment_model,
+                    budget: budget,
+                    milestones: milestones
+                })
+            });
+
+            if (resp.ok) {
+                const blob = await resp.blob();
+                const downloadUrl = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = downloadUrl;
+                const safeName = title.toLowerCase().replace(/[^a-z0-9]/g, '_').substring(0, 30);
+                a.download = `ApexLancer_${safeName}_Spec.pdf`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(downloadUrl);
+                a.remove();
+                showApexToast("Project brief PDF downloaded successfully.", "success", "PDF Exported");
+            } else {
+                showApexToast("Failed to generate PDF. Please ensure your project details are filled in.", "warning", "Export Notice");
+            }
+        } catch (err) {
+            console.error('PDF export error:', err);
+            showApexToast("An error occurred while generating the PDF document.", "error", "PDF Error");
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        }
+    }
+
+    // Post Project Milestone row builder
+    function addMilestoneRow() {
+        const container = document.getElementById('milestones-container');
+        const itemCount = container.children.length + 1;
+        const newRow = document.createElement('div');
+        newRow.className = 'milestone-builder-item';
+        newRow.innerHTML = `
+            <input type="text" class="form-control-glass milestone-title-input" placeholder="Milestone ${itemCount}: Describe deliverable..." required>
+            <input type="number" class="form-control-glass milestone-amount-input" placeholder="Amount (₹)" required>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="this.parentElement.remove();" style="padding: 12px 16px;"><i class="bi bi-trash-fill text-danger"></i></button>
+        `;
+        container.appendChild(newRow);
+    }
+
+    // Submit Project Form Action via AJAX
+    async function handlePostProject(event) {
+        if (event) event.preventDefault();
+
+        const title = document.getElementById('project-title').value.trim();
+        const category = document.getElementById('project-category').value;
+        const duration = document.getElementById('project-duration').value;
+        const description = document.getElementById('project-description').value.trim();
+        const skills_required = document.getElementById('project-skills').value.trim();
+        const payment_model = document.getElementById('project-payment-model').value;
+        const budget = document.getElementById('project-budget').value;
+
+        if (!title || !description || !budget) {
+            showApexToast("Please fill in all required fields (Title, Description, Budget).", "warning", "Missing Fields");
+            return;
+        }
+
+        const milestoneItems = document.querySelectorAll('#milestones-container .milestone-builder-item');
+        const milestones = [];
+        milestoneItems.forEach(item => {
+            const titleInput = item.querySelector('.milestone-title-input') || item.querySelector('input[type="text"]');
+            const amountInput = item.querySelector('.milestone-amount-input') || item.querySelector('input[type="number"]');
+            if (titleInput && amountInput && titleInput.value.trim()) {
+                milestones.push({
+                    title: titleInput.value.trim(),
+                    amount: parseFloat(amountInput.value) || 0
+                });
+            }
+        });
+
+        const submitBtn = document.getElementById('btn-post-project-submit');
+        const originalBtnText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="bi bi-arrow-repeat spin"></i> Posting...';
+
+        try {
+            const csrftoken = getCookie('csrftoken') || document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+            const response = await fetch('/projects/create/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({
+                    title: title,
+                    category: category,
+                    duration: duration,
+                    description: description,
+                    skills_required: skills_required,
+                    payment_model: payment_model,
+                    budget: budget,
+                    milestones: milestones
+                })
+            });
+
+            const data = await response.json();
+
+            if (response.ok && data.status === 'success') {
+                const p = data.project;
+
+                // Remove placeholder if present
+                const placeholder = document.getElementById('no-projects-placeholder');
+                if (placeholder) placeholder.remove();
+
+                const overviewNoProj = document.getElementById('overview-no-projects-row');
+                if (overviewNoProj) overviewNoProj.remove();
+
+                // Build skills HTML
+                let skillsHtml = '';
+                if (p.skills_list && p.skills_list.length > 0) {
+                    p.skills_list.forEach(skill => {
+                        skillsHtml += `<span class="project-tag">${skill}</span> `;
+                    });
+                } else {
+                    skillsHtml = `<span class="project-tag">${p.category}</span>`;
+                }
+
+                // Prepend new project card in My Projects
+                const wrapper = document.getElementById('projects-list-wrapper');
+                const newCard = document.createElement('div');
+                newCard.className = 'panel-card';
+                newCard.style.padding = '24px';
+                newCard.id = `project-card-${p.id}`;
+                newCard.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
+                        <div>
+                            <span class="status-badge active" style="margin-bottom: 10px;">
+                                <span style="width:6px; height:6px; background-color:var(--success); border-radius:50%;"></span> ${p.status_display || 'Open'}
+                            </span>
+                            <h3 style="font-size: 1.35rem; font-weight: 700; margin-bottom: 8px;">${p.title}</h3>
+                            <p style="color: var(--text-secondary); font-size: 0.9rem; max-width: 700px; margin-bottom: 12px;">${p.description}</p>
+                            <div>${skillsHtml}</div>
+                        </div>
+                        <div style="text-align: right; min-width: 150px;">
+                            <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Escrow Budget</div>
+                            <div style="font-size: 1.6rem; font-weight: 800; color: var(--secondary);">₹${parseFloat(p.budget).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                            <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px;">Ref: #prj-${p.id} &bull; Just now</div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                        <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                            <span><i class="bi bi-clock"></i> Duration: ${p.duration}</span>
+                            <span style="margin-left: 15px;"><i class="bi bi-cash-stack"></i> Model: ${p.payment_model}</span>
+                        </div>
+                        <div>
+                            <button class="btn btn-primary btn-sm" onclick="openProjectProposalsModal(${p.id}, '${p.title.replace(/'/g, "\\'")}')">
+                                <i class="bi bi-people-fill"></i> View Received Proposals (0)
+                            </button>
+                        </div>
+                    </div>
+                `;
+                wrapper.insertBefore(newCard, wrapper.firstChild);
+
+                // Prepend new card in Overview postings list
+                const overviewList = document.getElementById('overview-projects-list');
+                if (overviewList) {
+                    const noProjRow = document.getElementById('overview-no-projects-row');
+                    if (noProjRow) noProjRow.remove();
+
+                    const newOverviewCard = document.createElement('div');
+                    newOverviewCard.className = 'client-posting-card';
+                    newOverviewCard.id = `overview-card-${p.id}`;
+                    newOverviewCard.innerHTML = `
+                        <div class="posting-card-header">
+                            <div style="flex: 1; min-width: 0;">
+                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
+                                    <span class="status-badge active">
+                                        <span style="width:6px; height:6px; background-color:var(--success); border-radius:50%;"></span> ${p.status_display || 'Open'}
+                                    </span>
+                                    <span class="posting-ref">Ref: #prj-${p.id}</span>
+                                </div>
+                                <h4 class="posting-title">${p.title}</h4>
+                            </div>
+                            <div class="posting-budget-block">
+                                <div class="posting-budget-label">Escrow Budget</div>
+                                <div class="posting-budget-val">₹${parseFloat(p.budget).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                            </div>
+                        </div>
+
+                        <div class="job-meta" style="margin-top: 8px;">
+                            <span><i class="bi bi-clock"></i> ${p.duration || 'Flexible'}</span>
+                            <span><i class="bi bi-cash-stack"></i> ${p.payment_model}</span>
+                            <span><i class="bi bi-layers"></i> ${(p.milestones || []).length} Milestones</span>
+                            <span><i class="bi bi-calendar-check"></i> Just now</span>
+                        </div>
+
+                        ${p.description ? `
+                            <div class="job-desc-wrapper">
+                                <p class="job-desc-short">${p.description.length > 120 ? p.description.substring(0, 120) + '...' : p.description}</p>
+                            </div>
+                        ` : ''}
+
+                        <div class="posting-card-footer">
+                            <div class="tag-container">${skillsHtml}</div>
+                            <div class="posting-action-btn">
+                                <button class="btn btn-primary btn-sm" onclick="openProjectProposalsModal(${p.id}, '${p.title.replace(/'/g, "\\'")}')">
+                                    <i class="bi bi-people-fill"></i> View Proposals (0)
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    overviewList.insertBefore(newOverviewCard, overviewList.firstChild);
+                }
+
+                // Update stats counters
+                const activeCntEl = document.getElementById('client-active-contracts-count');
+                if (activeCntEl) {
+                    activeCntEl.innerText = (parseInt(activeCntEl.innerText || '0') + 1).toString();
+                }
+
+                showApexToast("Your project has been posted and is now live for freelancers to submit bids.", "success", "Project Live!");
+
+                // Reset form and custom dropdowns
+                resetPostProjectForm();
+
+                // Switch to My Projects tab
+                const myProjectsLink = document.querySelector('.sidebar-link[data-tab="my-projects"]');
+                if (myProjectsLink) myProjectsLink.click();
+            } else {
+                showApexToast(data.message || "Failed to post project. Please try again.", "error", "Posting Failed");
+            }
+        } catch (err) {
+            console.error(err);
+            showApexToast("An error occurred while posting the project.", "error", "Posting Error");
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnText;
+        }
+    }
+
+    let activeModalProjectId = null;
+    let activeModalProjectTitle = '';
+
+    async function openProjectProposalsModal(projectId, projectTitle) {
+        activeModalProjectId = projectId;
+        activeModalProjectTitle = projectTitle;
+        document.getElementById('client-modal-project-title').innerText = `Proposals for: ${projectTitle}`;
+        document.getElementById('client-modal-project-subtitle').innerText = `Project Ref: #prj-${projectId}`;
+        
+        const container = document.getElementById('client-proposals-list-container');
+        container.innerHTML = '<div style="text-align:center; padding: 30px; color: var(--text-secondary);"><i class="bi bi-arrow-repeat spin"></i> Loading proposals...</div>';
+        document.getElementById('client-proposals-modal-wrapper').style.display = 'flex';
+
+        try {
+            const response = await fetch(`/projects/api/${projectId}/proposals/`);
+            const data = await response.json();
+            
+            if (data.status === 'success') {
+                if (!data.proposals || data.proposals.length === 0) {
+                    container.innerHTML = `
+                        <div style="text-align: center; padding: 30px; color: var(--text-secondary);">
+                            <i class="bi bi-inbox" style="font-size: 2.5rem; color: var(--text-muted); display: block; margin-bottom: 10px;"></i>
+                            No proposals received for this project yet.
+                        </div>
+                    `;
+                    return;
+                }
+
+                let html = '';
+                data.proposals.forEach(prop => {
+                    let badgeClass = prop.status === 'accepted' ? 'hired' : (prop.status === 'rejected' ? 'closed' : 'active');
+                    let badgeColor = prop.status === 'accepted' ? 'var(--primary)' : (prop.status === 'rejected' ? 'var(--danger)' : 'var(--warning)');
+                    
+                    html += `
+                        <div style="background-color: var(--bg-primary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 18px;">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                                <div>
+                                    <div style="font-weight: 700; color: var(--text-primary); font-size: 1rem;"><i class="bi bi-person-circle"></i> ${prop.freelancer_username}</div>
+                                    <div style="font-size: 0.8rem; color: var(--text-muted);">Submitted on ${prop.created_at} &bull; Est. Timeline: ${prop.estimated_timeline}</div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="font-size: 1.25rem; font-weight: 800; color: var(--secondary);">₹${prop.bid_amount.toLocaleString(undefined, {minimumFractionDigits: 2})}</div>
+                                    <span class="status-badge ${badgeClass}" style="margin-top: 4px;">
+                                        <span style="width:6px; height:6px; background-color:${badgeColor}; border-radius:50%;"></span> ${prop.status_display}
+                                    </span>
+                                </div>
+                            </div>
+                            <div style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 14px; background: rgba(255,255,255,0.02); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                                ${prop.pitch.replace(/\n/g, '<br>')}
+                            </div>
+                            ${prop.status === 'pending' ? `
+                                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                                    <button class="btn btn-secondary btn-sm" onclick="updateProposalStatus(${prop.id}, 'rejected', ${projectId}, '${projectTitle.replace(/'/g, "\\'")}')" style="color: var(--danger); border-color: var(--border-color);">Decline</button>
+                                    <button class="btn btn-primary btn-sm" onclick="updateProposalStatus(${prop.id}, 'accepted', ${projectId}, '${projectTitle.replace(/'/g, "\\'")}')"><i class="bi bi-check-circle-fill"></i> Accept & Hire</button>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            } else {
+                container.innerHTML = `<div style="color: var(--danger); padding: 20px; text-align: center;">${data.message || 'Error loading proposals.'}</div>`;
+            }
+        } catch (e) {
+            console.error(e);
+            container.innerHTML = '<div style="color: var(--danger); padding: 20px; text-align: center;">Failed to load proposals.</div>';
+        }
+    }
+
+    function closeProjectProposalsModal() {
+        document.getElementById('client-proposals-modal-wrapper').style.display = 'none';
+    }
+
+    async function updateProposalStatus(proposalId, newStatus, projectId, projectTitle) {
+        try {
+            const csrftoken = getCookie('csrftoken') || document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+            const response = await fetch(`/proposals/${proposalId}/status/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({ status: newStatus })
+            });
+            const data = await response.json();
+            if (response.ok && data.status === 'success') {
+                showApexToast(data.message, "success", "Proposal Updated");
+                openProjectProposalsModal(projectId, projectTitle);
+            } else {
+                showApexToast(data.message || "Failed to update proposal status.", "error", "Update Error");
+            }
+        } catch (err) {
+            console.error(err);
+            showApexToast("An error occurred.", "error", "Error");
+        }
+    }
+
+    // Switch Interior Settings Panel
+    function switchSettingsPanel(panelId, btnElement) {
+        // Toggle active button
+        const settingsButtons = document.querySelectorAll('.settings-tab-btn');
+        settingsButtons.forEach(btn => btn.classList.remove('active'));
+        btnElement.classList.add('active');
+
+        // Toggle active sub-panel
+        const subPanels = document.querySelectorAll('.settings-sub-panel');
+        subPanels.forEach(panel => panel.style.display = 'none');
+        document.getElementById(panelId).style.display = 'block';
+    }
+
+    // Settings Profile save simulation
+    function saveSettings(type) {
+        showApexToast("Your settings have been saved successfully.", "success", "Settings Saved");
+    }
+
+    // Two-factor simulator slider visual adjustment
+    function toggle2FASimulation(isChecked) {
+        if (isChecked) {
+            showApexToast("Two-Factor Authentication (2FA) is now enabled.", "success", "Security Activated");
+        } else {
+            showApexToast("Two-Factor Authentication (2FA) has been disabled.", "warning", "Security Deactivated");
+        }
+    }
+
+    function toggleCommitCheckSimulation(isChecked) {
+        if (isChecked) {
+            showApexToast("Automated AI branch audits enabled for milestone releases.", "success", "AI Auditing Active");
+        } else {
+            showApexToast("Automated AI commit checking has been disabled.", "warning", "Auditing Deactivated");
+        }
+    }
+
+    // Active WebSocket and chat variables
+    let chatSocket = null;
+    let activeContactId = null;
+    let activeContactUsername = null;
+    const currentUserId = {{ request.user.id }};
+
+    function filterChatContacts(query) {
+        const q = (query || '').toLowerCase().trim();
+        const items = document.querySelectorAll('#chat-contacts-list .chat-item');
+        items.forEach(item => {
+            const name = (item.getAttribute('data-contact-name') || '').toLowerCase();
+            const username = (item.getAttribute('data-contact-username') || '').toLowerCase();
+            if (!q || name.includes(q) || username.includes(q)) {
+                item.style.display = 'flex';
+            } else {
+                item.style.display = 'none';
+            }
+        });
+    }
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function formatBubbleContent(content, fileUrl, fileName, messageType, meeting) {
+        if (messageType === 'meeting' && meeting) {
+            let joinBtnHtml = '';
+            if (meeting.status === 'ended') {
+                joinBtnHtml = `<button class="btn btn-secondary btn-sm" disabled style="opacity: 0.6; cursor: not-allowed; padding: 6px 14px;"><i class="bi bi-slash-circle"></i> Meeting Ended</button>`;
+            } else if (meeting.status === 'cancelled') {
+                joinBtnHtml = `<button class="btn btn-secondary btn-sm" disabled style="opacity: 0.6; cursor: not-allowed; padding: 6px 14px;"><i class="bi bi-x-circle"></i> Cancelled</button>`;
+            } else {
+                joinBtnHtml = `<a href="${meeting.url}" class="meeting-join-link" target="_blank" rel="noopener noreferrer"><i class="bi bi-camera-video-fill"></i> Join Meeting</a>`;
+            }
+
+            return `
+                <div class="chat-meeting-card">
+                    <div class="meeting-card-header">
+                        <div class="meeting-card-title-group">
+                            <i class="bi bi-camera-video-fill meeting-card-icon"></i>
+                            <div>
+                                <div style="font-size: 0.72rem; text-transform: uppercase; color: var(--primary); font-weight: 700; letter-spacing: 0.5px;">Video Meeting</div>
+                                <h4 class="meeting-card-title">${escapeHtml(meeting.title)}</h4>
+                            </div>
+                        </div>
+                        <span class="meeting-card-status-badge status-${meeting.status}">${escapeHtml(meeting.status_display || meeting.status)}</span>
+                    </div>
+                    <div class="meeting-card-meta">
+                        <div class="meeting-card-meta-item">
+                            <i class="bi bi-calendar3"></i> <span>${escapeHtml(meeting.scheduled_date)}</span>
+                        </div>
+                        <div class="meeting-card-meta-item">
+                            <i class="bi bi-clock"></i> <span>${escapeHtml(meeting.scheduled_time)}</span>
+                        </div>
+                        <div class="meeting-card-meta-item">
+                            <i class="bi bi-stopwatch"></i> <span>${escapeHtml(meeting.duration_minutes)} mins</span>
+                        </div>
+                        <div class="meeting-card-meta-item">
+                            <i class="bi bi-shield-check"></i> <code>${escapeHtml(meeting.meeting_code)}</code>
+                        </div>
+                    </div>
+                    <div class="meeting-card-footer">
+                        ${joinBtnHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        if (!fileUrl) {
+            return escapeHtml(content);
+        }
+        
+        const lowerName = (fileName || '').toLowerCase();
+        const isImage = lowerName.endsWith('.png') || lowerName.endsWith('.jpg') || lowerName.endsWith('.jpeg') || lowerName.endsWith('.gif') || lowerName.endsWith('.webp');
+        
+        if (isImage) {
+            return `
+                <div class="chat-attachment-image">
+                    <a href="${fileUrl}" target="_blank" rel="noopener noreferrer">
+                        <img src="${fileUrl}" alt="${fileName}" style="max-width: 100%; max-height: 250px; border-radius: var(--radius-sm); margin-bottom: 6px; display: block; border: 1px solid var(--border-color);">
+                    </a>
+                    <span style="font-size: 0.8rem; color: var(--text-secondary); display: flex; align-items: center; gap: 4px;">
+                        <i class="bi bi-image"></i> ${fileName}
+                    </span>
+                </div>
+            `;
+        } else {
+            let iconClass = "bi-file-earmark";
+            if (lowerName.endsWith('.pdf')) iconClass = "bi-file-earmark-pdf-fill";
+            else if (lowerName.endsWith('.zip') || lowerName.endsWith('.rar') || lowerName.endsWith('.tar') || lowerName.endsWith('.gz') || lowerName.endsWith('.7z')) iconClass = "bi-file-zip-fill";
+            else if (lowerName.endsWith('.doc') || lowerName.endsWith('.docx')) iconClass = "bi-file-earmark-word-fill";
+            else if (lowerName.endsWith('.xls') || lowerName.endsWith('.xlsx') || lowerName.endsWith('.csv')) iconClass = "bi-file-earmark-excel-fill";
+            else if (lowerName.endsWith('.ppt') || lowerName.endsWith('.pptx')) iconClass = "bi-file-earmark-slides-fill";
+            else if (lowerName.endsWith('.js') || lowerName.endsWith('.py') || lowerName.endsWith('.html') || lowerName.endsWith('.css') || lowerName.endsWith('.sol') || lowerName.endsWith('.json') || lowerName.endsWith('.sql')) iconClass = "bi-file-earmark-code-fill";
+            else if (lowerName.endsWith('.txt') || lowerName.endsWith('.md')) iconClass = "bi-file-earmark-text-fill";
+
+            const isDownloadable = !(lowerName.endsWith('.pdf') || isImage);
+            const downloadAttr = isDownloadable ? `download="${fileName}"` : '';
+            const actionText = lowerName.endsWith('.pdf') ? 'Click to view' : 'Click to download';
+
+            return `
+                <a href="${fileUrl}" ${downloadAttr} target="_blank" rel="noopener noreferrer" class="chat-file-card" style="display: flex; align-items: center; gap: 12px; text-decoration: none; padding: 10px 14px; background: rgba(29, 185, 84, 0.08); border: 1px solid rgba(29, 185, 84, 0.2); border-radius: var(--radius-sm); color: var(--text-primary); transition: all var(--transition-fast);">
+                    <i class="bi ${iconClass}" style="font-size: 1.6rem; color: var(--primary);"></i>
+                    <div style="display: flex; flex-direction: column; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px;">
+                        <span style="font-weight: 600; font-size: 0.88rem; overflow: hidden; text-overflow: ellipsis;" title="${fileName}">${fileName}</span>
+                        <span style="font-size: 0.75rem; color: var(--text-secondary);">${actionText}</span>
+                    </div>
+                </a>
+            `;
+        }
+    }
+
+    function triggerAttachmentUpload() {
+        const fileInput = document.getElementById('chat-file-input');
+        if (fileInput) fileInput.click();
+    }
+
+    function handleAttachmentUpload(input) {
+        if (!input.files || input.files.length === 0) return;
+        const file = input.files[0];
+        
+        if (!activeContactId) {
+            showApexToast("Please select a contact to message first.", "warning", "No Active Contact");
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('recipient_id', activeContactId);
+
+        const csrftoken = getCookie('csrftoken') || document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+
+        showApexToast("Uploading file attachment...", "info", "Uploading");
+
+        fetch('/chat/api/messages/upload/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken,
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                showApexToast("File uploaded successfully.", "success", "Success");
+                input.value = ''; // clear input
+            } else {
+                showApexToast(data.message || "File upload failed.", "error", "Upload Failed");
+            }
+        })
+        .catch(err => {
+            console.error("Upload error:", err);
+            showApexToast("An error occurred during file upload.", "error", "Upload Error");
+        });
+    }
+
+    function initWebSocket() {
+        const wsScheme = window.location.protocol === "https:" ? "wss" : "ws";
+        const wsUrl = `${wsScheme}://${window.location.host}/ws/chat/`;
+        
+        chatSocket = new WebSocket(wsUrl);
+
+        chatSocket.onmessage = function(e) {
+            const data = json_safe_parse(e.data);
+            if (!data) return;
+
+            const senderId = data.sender_id;
+            const recipientId = data.recipient_id;
+            const contactId = senderId === currentUserId ? recipientId : senderId;
+
+            const isRelatedToActiveChat = (senderId === activeContactId || recipientId === activeContactId);
+
+            if (isRelatedToActiveChat) {
+                const feed = document.getElementById('chat-bubble-feed');
+                const isMe = senderId === currentUserId;
+                const bubbleClass = isMe ? 'outgoing' : 'incoming';
+                
+                const container = document.createElement('div');
+                container.className = `chat-bubble-container ${bubbleClass}`;
+                
+                const senderDisplay = isMe ? "Client" : data.sender_username;
+                const bubbleHTML = formatBubbleContent(data.message, data.file_url, data.file_name, data.message_type, data.meeting);
+                
+                container.innerHTML = `
+                    <div class="chat-bubble">
+                        ${bubbleHTML}
+                    </div>
+                    <span class="chat-msg-time">${senderDisplay} at ${data.time}</span>
+                `;
+                feed.appendChild(container);
+                feed.scrollTop = feed.scrollHeight;
+            } else {
+                // Show notification if message is from another user
+                if (senderId !== currentUserId) {
+                    showApexToast(data.message, "info", `New message from ${data.sender_username}`);
+
+                    // Add an unread dot
+                    const contactItem = document.getElementById(`contact-item-${senderId}`);
+                    if (contactItem) {
+                        let unreadDot = contactItem.querySelector('.unread-dot');
+                        if (!unreadDot) {
+                            unreadDot = document.createElement('div');
+                            unreadDot.className = 'unread-dot';
+                            contactItem.appendChild(unreadDot);
+                        }
+                    }
+                }
+            }
+
+            // Update sidebar preview
+            const previewEl = document.getElementById(`contact-preview-${contactId}`);
+            if (previewEl) {
+                previewEl.innerText = data.file_name ? `📎 ${data.file_name}` : data.message;
+            }
+            const timeEl = document.getElementById(`contact-time-${contactId}`);
+            if (timeEl) {
+                timeEl.innerText = data.time;
+            }
+
+            // Move contact to the top of the sidebar list
+            const contactList = document.getElementById('chat-contacts-list');
+            const contactItem = document.getElementById(`contact-item-${contactId}`);
+            if (contactList && contactItem) {
+                contactList.insertBefore(contactItem, contactList.firstChild);
+            }
+        };
+
+        chatSocket.onclose = function(e) {
+            console.log('Chat socket closed. Reconnecting in 2s...');
+            setTimeout(initWebSocket, 2000);
+        };
+    }
+
+    function selectContact(contactId) {
+        activeContactId = contactId;
+        
+        // Find selected contact details from dataset
+        const contactItem = document.getElementById(`contact-item-${contactId}`);
+        if (!contactItem) return;
+
+        const contactUsername = contactItem.getAttribute('data-contact-username');
+        const contactName = contactItem.getAttribute('data-contact-name');
+        const contactInitials = contactItem.getAttribute('data-contact-initials');
+
+        activeContactUsername = contactUsername;
+
+        // Mark contact as active in sidebar list
+        const chatItems = document.querySelectorAll('.chat-item');
+        chatItems.forEach(item => item.classList.remove('active'));
+        contactItem.classList.add('active');
+
+        // Remove unread dots if clicked
+        const unreadDot = contactItem.querySelector('.unread-dot');
+        if (unreadDot) unreadDot.remove();
+
+        // Update header details
+        document.getElementById('chat-header-name').innerText = contactName && contactName.trim() !== "" ? contactName : contactUsername;
+        document.getElementById('chat-header-avatar').innerText = contactInitials;
+
+        // Load chat history from DB
+        fetch(`/chat/api/messages/${contactId}/`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    const feed = document.getElementById('chat-bubble-feed');
+                    feed.innerHTML = '';
+
+                    if (data.messages && data.messages.length > 0) {
+                        data.messages.forEach(msg => {
+                            const isMe = msg.sender_id === currentUserId;
+                            const bubbleClass = isMe ? 'outgoing' : 'incoming';
+                            const container = document.createElement('div');
+                            container.className = `chat-bubble-container ${bubbleClass}`;
+                            const bubbleHTML = formatBubbleContent(msg.content, msg.file_url, msg.file_name, msg.message_type, msg.meeting);
+                            container.innerHTML = `
+                                <div class="chat-bubble">
+                                    ${bubbleHTML}
+                                </div>
+                                <span class="chat-msg-time">${msg.sender_display} at ${msg.time}</span>
+                            `;
+                            feed.appendChild(container);
+                        });
+                    } else {
+                        feed.innerHTML = `
+                            <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: var(--text-secondary); text-align: center; padding: 40px 20px;">
+                                <i class="bi bi-chat-dots" style="font-size: 2.5rem; color: var(--primary); margin-bottom: 12px; opacity: 0.6;"></i>
+                                <h4 style="color: var(--text-primary); margin-bottom: 6px;">Start the Conversation</h4>
+                                <p style="font-size: 0.85rem; max-width: 320px;">Send a message or attach a project file to begin collaborating.</p>
+                            </div>
+                        `;
+                    }
+                    
+                    feed.scrollTop = feed.scrollHeight;
+                }
+            })
+            .catch(err => console.error("Error loading chat history:", err));
+
+        // Toggle mobile chat view to show window
+        const chatInterface = document.querySelector('.chat-interface');
+        if (chatInterface) {
+            chatInterface.classList.add('show-window');
+        }
+    }
+
+    function json_safe_parse(str) {
+        try {
+            return JSON.parse(str);
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function toggleMobileChatList() {
+        const chatInterface = document.querySelector('.chat-interface');
+        if (chatInterface) {
+            chatInterface.classList.remove('show-window');
+        }
+    }
+
+    // Send Chat Message action
+    function sendChatMessage() {
+        const input = document.getElementById('chat-text-input');
+        const text = input.value.trim();
+        if (!text || !chatSocket || chatSocket.readyState !== WebSocket.OPEN) return;
+
+        chatSocket.send(JSON.stringify({
+            'message': text,
+            'recipient_id': activeContactId
+        }));
+
+        input.value = '';
+    }
+
+    // ==============================================
+    // SCHEDULE / INSTANT MEETING MODAL CONTROLLERS
+    // ==============================================
+    let currentMeetingTimingMode = 'now';
+
+    function setMeetingTimingMode(mode) {
+        currentMeetingTimingMode = mode;
+        const nowBtn = document.getElementById('timing-mode-now-btn');
+        const laterBtn = document.getElementById('timing-mode-later-btn');
+        const instantBanner = document.getElementById('meet-instant-banner');
+        const datetimeRow = document.getElementById('meet-datetime-row');
+        const submitText = document.getElementById('btn-submit-meeting-text');
+        const modalTitle = document.getElementById('meet-modal-title-text');
+
+        if (mode === 'now') {
+            if (nowBtn) {
+                nowBtn.style.background = 'var(--primary)';
+                nowBtn.style.color = '#131313';
+                nowBtn.style.fontWeight = '700';
+            }
+            if (laterBtn) {
+                laterBtn.style.background = 'transparent';
+                laterBtn.style.color = 'var(--text-secondary)';
+                laterBtn.style.fontWeight = '600';
+            }
+            if (instantBanner) instantBanner.style.display = 'flex';
+            if (datetimeRow) datetimeRow.style.display = 'none';
+            if (submitText) submitText.innerText = 'Start Meeting Now';
+            if (modalTitle) modalTitle.innerText = 'Start Instant Video Meeting';
+        } else {
+            if (laterBtn) {
+                laterBtn.style.background = 'var(--primary)';
+                laterBtn.style.color = '#131313';
+                laterBtn.style.fontWeight = '700';
+            }
+            if (nowBtn) {
+                nowBtn.style.background = 'transparent';
+                nowBtn.style.color = 'var(--text-secondary)';
+                nowBtn.style.fontWeight = '600';
+            }
+            if (instantBanner) instantBanner.style.display = 'none';
+            if (datetimeRow) datetimeRow.style.display = 'grid';
+            if (submitText) submitText.innerText = 'Schedule Meeting';
+            if (modalTitle) modalTitle.innerText = 'Schedule Project Meeting';
+        }
+    }
+
+    function openScheduleMeetingModal(initialMode = 'now') {
+        if (!activeContactId) {
+            showApexToast("Please select a contact to schedule a meeting with.", "warning", "No Contact Selected");
+            return;
+        }
+
+        const modal = document.getElementById('schedule-meeting-modal');
+        const errAlert = document.getElementById('meet-error-alert');
+        if (errAlert) errAlert.style.display = 'none';
+
+        setMeetingTimingMode(initialMode);
+
+        // Set default date to today
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        const dateInput = document.getElementById('meet-date-input');
+        if (dateInput) {
+            dateInput.min = `${yyyy}-${mm}-${dd}`;
+            dateInput.value = `${yyyy}-${mm}-${dd}`;
+        }
+
+        // Set default time to next 15-minute slot
+        const timeInput = document.getElementById('meet-time-input');
+        if (timeInput) {
+            const mins = now.getMinutes();
+            const roundedMins = Math.ceil(mins / 15) * 15;
+            now.setMinutes(roundedMins);
+            now.setSeconds(0);
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mmFormatted = String(now.getMinutes()).padStart(2, '0');
+            timeInput.value = `${hh}:${mmFormatted}`;
+        }
+
+        // Load projects shared with this contact
+        const projectSelect = document.getElementById('meet-project-select');
+        projectSelect.innerHTML = '<option value="">Loading projects...</option>';
+
+        fetch(`/meetings/api/projects-for-contact/?contact_id=${activeContactId}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success' && data.projects && data.projects.length > 0) {
+                    projectSelect.innerHTML = '';
+                    data.projects.forEach((p, idx) => {
+                        const opt = document.createElement('option');
+                        opt.value = p.id;
+                        opt.textContent = `${p.title} (${p.status})`;
+                        if (idx === 0) opt.selected = true;
+                        projectSelect.appendChild(opt);
+                    });
+                } else {
+                    projectSelect.innerHTML = '<option value="">No shared projects found</option>';
+                }
+            })
+            .catch(err => {
+                console.error('Error fetching projects for contact:', err);
+                projectSelect.innerHTML = '<option value="">Error loading projects</option>';
+            });
+
+        if (modal) modal.classList.add('show');
+    }
+
+    function closeScheduleMeetingModal() {
+        const modal = document.getElementById('schedule-meeting-modal');
+        if (modal) modal.classList.remove('show');
+    }
+
+    async function submitScheduleMeeting() {
+        const title = (document.getElementById('meet-title-input').value || '').trim();
+        const projectId = document.getElementById('meet-project-select').value;
+        const date = document.getElementById('meet-date-input').value;
+        const time = document.getElementById('meet-time-input').value;
+        const duration = document.getElementById('meet-duration-select').value;
+        const errAlert = document.getElementById('meet-error-alert');
+        const submitBtn = document.getElementById('btn-submit-meeting');
+
+        if (errAlert) errAlert.style.display = 'none';
+
+        if (!title) {
+            showMeetError('Meeting title is required.');
+            return;
+        }
+        if (!projectId) {
+            showMeetError('Please select a project for this meeting.');
+            return;
+        }
+
+        const isInstant = (currentMeetingTimingMode === 'now');
+
+        if (!isInstant) {
+            if (!date) {
+                showMeetError('Date is required.');
+                return;
+            }
+            if (!time) {
+                showMeetError('Start time is required.');
+                return;
+            }
+        }
+
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="bi bi-arrow-repeat spin"></i> Starting...';
+        }
+
+        try {
+            const csrftoken = getCookie('csrftoken') || document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+            const res = await fetch('/meetings/create/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({
+                    project_id: projectId,
+                    recipient_id: activeContactId,
+                    title: title,
+                    date: date,
+                    time: time,
+                    duration: duration,
+                    is_instant: isInstant
+                })
+            });
+
+            const data = await res.json();
+            if (data.status === 'success') {
+                closeScheduleMeetingModal();
+                if (isInstant && data.meeting && data.meeting.url) {
+                    showApexToast('Meeting started! Opening your meeting room...', 'success', 'Live Meeting Started');
+                    window.open(data.meeting.url, '_blank');
+                } else {
+                    showApexToast('Meeting scheduled successfully! The meeting card has been posted to the chat.', 'success', 'Meeting Created');
+                }
+            } else {
+                showMeetError(data.message || 'Failed to start meeting.');
+            }
+        } catch (e) {
+            console.error('Error creating meeting:', e);
+            showMeetError('Network error while scheduling meeting.');
+        } finally {
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = isInstant ? 
+                    '<i class="bi bi-lightning-charge-fill"></i> <span id="btn-submit-meeting-text">Start Meeting Now</span>' : 
+                    '<i class="bi bi-calendar-plus-fill"></i> <span id="btn-submit-meeting-text">Schedule Meeting</span>';
+            }
+        }
+    }
+
+    function showMeetError(msg) {
+        const errAlert = document.getElementById('meet-error-alert');
+        if (errAlert) {
+            errAlert.innerText = msg;
+            errAlert.style.display = 'block';
+        } else {
+            showApexToast(msg, 'warning', 'Notice');
+        }
+    }
+
+    // Initialize WebSockets and load contact / tab on load
+    document.addEventListener("DOMContentLoaded", function() {
+        initWebSocket();
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const tabParam = urlParams.get('tab');
+        const contactParam = urlParams.get('contact');
+
+        if (tabParam) {
+            switchTab(tabParam);
+        }
+
+        if (contactParam) {
+            switchTab('messages');
+            setTimeout(() => {
+                selectContact(parseInt(contactParam));
+            }, 200);
+        } else {
+            const firstContact = document.querySelector('.chat-item');
+            if (firstContact) {
+                const contactId = firstContact.getAttribute('data-contact-id');
+                selectContact(parseInt(contactId));
+            }
+        }
+    });
+
+    // Release Milestone Action Simulation
+    function releaseMilestoneDirectly(amountStr) {
+        const numAmount = parseFloat(amountStr.replace(/[^0-9.]/g, ''));
+        const conf = confirm(`Are you sure you want to release ${amountStr} from escrow to your contractor?`);
+        if (conf) {
+            showApexToast(`Transaction Hash: 0x77d...228a. Released ${amountStr} to Contractor Wallet.`, "success", "Smart Contract Released");
+            
+            // Deduct locked escrow total in UI
+            const lockedEl = document.getElementById('locked-escrow-amount');
+            const overviewEscrowEl = document.getElementById('overview-escrow-balance');
+            
+            let currentLocked = parseFloat(lockedEl.innerText.replace(/[^0-9.]/g, ''));
+            let newLocked = currentLocked - numAmount;
+            
+            lockedEl.innerText = `₹${newLocked.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            overviewEscrowEl.innerText = `₹${newLocked.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+            // Log new transaction row in financials ledger
+            const tbody = document.getElementById('transaction-ledger-tbody');
+            const newRow = document.createElement('tr');
+            const now = new Date();
+            const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            newRow.innerHTML = `
+                <td>${months[now.getMonth()]} ${now.getDate()}, 2026</td>
+                <td>Released Milestone Payout (Simulated Contract)</td>
+                <td>Release #rel-${Math.floor(1000 + Math.random() * 9000)}</td>
+                <td style="color: var(--danger); font-weight: 600;">-${amountStr}.00</td>
+                <td><a href="#" style="color: var(--secondary); text-decoration: none;"><i class="bi bi-file-earmark-pdf-fill"></i> PDF</a></td>
+            `;
+            tbody.insertBefore(newRow, tbody.firstChild);
+        }
+    }
+
+    // Deposit Wallet Funds with Razorpay (Test Mode)
+    async function simulateAddFunds(presetAmount) {
+        let amountStr = presetAmount;
+        if (!amountStr) {
+            amountStr = prompt("Enter amount to deposit via Razorpay Test Mode (₹ INR):", "2500");
+        }
+        if (!amountStr || isNaN(amountStr)) return;
+        const amountVal = parseFloat(amountStr);
+        if (amountVal <= 0) return;
+
+        showApexToast("Creating Razorpay order...", "info", "Payment Processing");
+
+        try {
+            const csrftoken = getCookie('csrftoken') || document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+            const res = await fetch("/payments/api/create-order/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": csrftoken
+                },
+                body: JSON.stringify({
+                    amount: amountVal,
+                    currency: "INR",
+                    transaction_type: "wallet_deposit",
+                    description: `Escrow Wallet Deposit - ₹${amountVal.toLocaleString()}`
+                })
+            });
+
+            const data = await res.json();
+            if (!res.ok || data.status !== 'success') {
+                showApexToast(data.message || "Failed to initialize Razorpay order.", "error", "Payment Failed");
+                return;
+            }
+
+            // Fallback simulated sandbox if placeholder keys are used
+            if (data.is_simulated) {
+                const proceed = confirm(`[Razorpay Test Mode Sandbox]\n\nOrder ID: ${data.order_id}\nAmount: ₹${data.amount_display}\n\nClick OK to simulate a SUCCESSFUL payment test.\n(To launch the live Razorpay popup, add your free RAZORPAY_KEY_ID in .env)`);
+                if (!proceed) return;
+
+                const verifyRes = await fetch("/payments/api/verify/", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": csrftoken
+                    },
+                    body: JSON.stringify({
+                        razorpay_order_id: data.order_id,
+                        razorpay_payment_id: "pay_sim_" + Math.random().toString(36).substring(2, 10),
+                        razorpay_signature: "simulated_ok"
+                    })
+                });
+                const verifyData = await verifyRes.json();
+                if (verifyRes.ok && verifyData.status === 'success') {
+                    applySuccessfulDeposit(amountVal, data.order_id);
+                } else {
+                    showApexToast(verifyData.message || "Verification failed.", "error", "Payment Error");
+                }
+                return;
+            }
+
+            // Official Razorpay Checkout Modal
+            const options = {
+                key: data.key_id,
+                amount: data.amount,
+                currency: data.currency,
+                name: "ApexLancer AI",
+                description: data.description,
+                order_id: data.order_id,
+                prefill: {
+                    name: data.customer.name,
+                    email: data.customer.email,
+                    contact: data.customer.contact
+                },
+                theme: { color: "#1db954" },
+                handler: async function (response) {
+                    const verifyRes = await fetch("/payments/api/verify/", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-CSRFToken": csrftoken
+                        },
+                        body: JSON.stringify(response)
+                    });
+                    const verifyData = await verifyRes.json();
+                    if (verifyRes.ok && verifyData.status === 'success') {
+                        applySuccessfulDeposit(amountVal, response.razorpay_payment_id);
+                    } else {
+                        showApexToast("Signature verification failed.", "error", "Payment Verification");
+                    }
+                }
+            };
+            const rzp = new Razorpay(options);
+            rzp.open();
+
+        } catch (err) {
+            console.error(err);
+            showApexToast("Network error contacting payment service.", "error", "Connection Error");
+        }
+    }
+
+    function applySuccessfulDeposit(amountVal, refId) {
+        showApexToast(`Added ₹${amountVal.toLocaleString()} via Razorpay.`, "success", "Payment Successful");
+        const balanceEl = document.getElementById('wallet-balance-amount');
+        if (balanceEl) {
+            let currentBalance = parseFloat(balanceEl.innerText.replace(/[^0-9.]/g, '')) || 0;
+            let newBalance = currentBalance + amountVal;
+            balanceEl.innerText = `₹${newBalance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+        const tbody = document.getElementById('transaction-ledger-tbody');
+        if (tbody) {
+            const newRow = document.createElement('tr');
+            const now = new Date();
+            const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            newRow.innerHTML = `
+                <td>${months[now.getMonth()]} ${now.getDate()}, 2026</td>
+                <td>Deposited Funds via Razorpay (Test Mode)</td>
+                <td>Ref: <code style="color: var(--secondary);">${refId.substring(0, 16)}</code></td>
+                <td style="color: var(--success); font-weight: 600;">+₹${amountVal.toLocaleString()}.00</td>
+                <td><a href="#" style="color: var(--secondary); text-decoration: none;"><i class="bi bi-file-earmark-pdf-fill"></i> PDF</a></td>
+            `;
+            tbody.insertBefore(newRow, tbody.firstChild);
+        }
+    }
+
+    // Helper to programmatically switch dashboard tabs
+    function switchTab(tabId) {
+        const sidebarLink = document.querySelector(`.sidebar-link[data-tab="${tabId}"]`);
+        if (sidebarLink) {
+            sidebarLink.click();
+        }
+    }
+
+    // Connect with freelancer helper
+    async function handleDashboardConnect(username, btnEl, contactId) {
+        if (!btnEl) btnEl = document.getElementById(`talent-connect-btn-${username}`);
+        const originalHtml = btnEl ? btnEl.innerHTML : '';
+        if (btnEl) {
+            btnEl.disabled = true;
+            btnEl.innerHTML = '<i class="bi bi-arrow-repeat spin"></i> Sending...';
+        }
+
+        try {
+            const csrftoken = getCookie('csrftoken') || document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+            const response = await fetch('/chat/api/connect/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({ username: username })
+            });
+
+            const data = await response.json();
+            if (response.ok && (data.status === 'success' || data.connection_status === 'pending')) {
+                showApexToast(data.message || "Connection request sent successfully.", "success", "Connection Request");
+                if (btnEl) {
+                    btnEl.className = 'btn btn-secondary btn-sm';
+                    btnEl.style.opacity = '0.85';
+                    btnEl.style.cursor = 'not-allowed';
+                    btnEl.disabled = true;
+                    btnEl.innerHTML = '<i class="bi bi-clock-history"></i> Request Sent';
+                }
+            } else if (data.connection_status === 'accepted') {
+                showApexToast(data.message || "You are already connected with this freelancer.", "info", "Connected");
+                if (btnEl) {
+                    btnEl.className = 'btn btn-primary btn-sm';
+                    btnEl.disabled = false;
+                    btnEl.onclick = () => openChatWithContact(contactId);
+                    btnEl.innerHTML = '<i class="bi bi-chat-dots-fill"></i> Message';
+                }
+            } else {
+                showApexToast(data.message || "Could not send connection request.", "warning", "Notice");
+                if (btnEl) {
+                    btnEl.disabled = false;
+                    btnEl.innerHTML = originalHtml;
+                }
+            }
+        } catch (err) {
+            console.error("Dashboard connect error:", err);
+            showApexToast("Unable to send request. Please try again.", "error", "Network Error");
+            if (btnEl) {
+                btnEl.disabled = false;
+                btnEl.innerHTML = originalHtml;
+            }
+        }
+    }
+
+    function openChatWithContact(contactId) {
+        switchTab('messages');
+        setTimeout(() => {
+            selectContact(contactId);
+        }, 150);
+    }
+
+    // Saved Freelancers logic using localStorage
+    let savedFreelancersList = JSON.parse(localStorage.getItem('saved_freelancers_list') || '[]');
+
+    function updateSavedFreelancerUI() {
+        const countBadge = document.getElementById('saved-talent-count-badge');
+        if (countBadge) {
+            countBadge.innerText = savedFreelancersList.length;
+        }
+
+        // Toggle bookmark icons
+        const allIcons = document.querySelectorAll('.btn-save-talent i');
+        allIcons.forEach(icon => {
+            const username = icon.id.replace('save-icon-', '');
+            if (savedFreelancersList.includes(username)) {
+                icon.className = 'bi bi-bookmark-fill';
+                icon.style.color = 'var(--primary)';
+            } else {
+                icon.className = 'bi bi-bookmark';
+                icon.style.color = 'var(--text-muted)';
+            }
+        });
+    }
+
+    function toggleSaveFreelancer(username) {
+        if (savedFreelancersList.includes(username)) {
+            savedFreelancersList = savedFreelancersList.filter(u => u !== username);
+            showApexToast(`Removed @${username} from Saved Talent.`, "info", "Removed Bookmark");
+        } else {
+            savedFreelancersList.push(username);
+            showApexToast(`Saved @${username} to Saved Talent.`, "success", "Freelancer Bookmarked");
+        }
+        localStorage.setItem('saved_freelancers_list', JSON.stringify(savedFreelancersList));
+        updateSavedFreelancerUI();
+        
+        // If we are currently in 'saved' tab, re-filter/re-render list
+        if (currentTalentView === 'saved') {
+            filterTalentGrid();
+        }
+    }
+
+    let currentTalentView = 'all'; // 'all' or 'saved'
+    function toggleTalentView(view) {
+        currentTalentView = view;
+        document.getElementById('btn-show-all-talent').className = view === 'all' ? 'btn btn-primary' : 'btn btn-secondary';
+        document.getElementById('btn-show-saved-talent').className = view === 'saved' ? 'btn btn-primary' : 'btn btn-secondary';
+        filterTalentGrid();
+    }
+
+    function filterTalentGrid() {
+        const skillsQuery = document.getElementById('talent-filter-skills').value.trim().toLowerCase();
+        const expFilter = document.getElementById('talent-filter-experience').value;
+        const countryQuery = document.getElementById('talent-filter-country').value.trim().toLowerCase();
+        const rateLimit = parseFloat(document.getElementById('talent-filter-rate').value) || Infinity;
+        
+        const cards = document.querySelectorAll('.freelancer-talent-card');
+        
+        cards.forEach(card => {
+            const cardSkills = card.getAttribute('data-skills');
+            const cardExp = card.getAttribute('data-experience');
+            const cardRate = parseFloat(card.getAttribute('data-rate')) || 0;
+            const cardCountry = card.getAttribute('data-country');
+            const cardUsername = card.getAttribute('data-username');
+            
+            let show = true;
+            
+            // Filter by All vs Saved
+            if (currentTalentView === 'saved' && !savedFreelancersList.includes(cardUsername)) {
+                show = false;
+            }
+            
+            // Filter by skills
+            if (show && skillsQuery) {
+                const skillsArr = skillsQuery.split(',').map(s => s.trim()).filter(s => s);
+                const hasMatchingSkill = skillsArr.some(q => cardSkills.includes(q));
+                if (skillsArr.length > 0 && !hasMatchingSkill) {
+                    show = false;
+                }
+            }
+            
+            // Filter by experience level
+            if (show && expFilter !== 'all' && cardExp !== expFilter) {
+                show = false;
+            }
+            
+            // Filter by country
+            if (show && countryQuery && !cardCountry.includes(countryQuery)) {
+                show = false;
+            }
+            
+            // Filter by hourly rate
+            if (show && cardRate > rateLimit) {
+                show = false;
+            }
+            
+            card.style.display = show ? 'block' : 'none';
+        });
+    }
+
+    // Run initialization
+    document.addEventListener('DOMContentLoaded', () => {
+        updateSavedFreelancerUI();
+    });
+</script>
+{% endblock %}
+
